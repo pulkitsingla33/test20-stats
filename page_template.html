@@ -1,0 +1,191 @@
+<title>TestTwenty 2026 Stats</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Layout: scoreboard header band, leader strip, then one tabbed sortable table at a time */
+:root {
+  --bg: #f5f7f4; --surface: #ffffff; --fg: #18221c; --muted: #5d6b62; --line: #dde3dd;
+  --pitch: #1f5b3a; --pitch-ink: #ffffff; --ball: #b3261e; --hl: #e7f0ea;
+  --display: "Barlow Condensed", "Arial Narrow", system-ui, sans-serif;
+  --body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0f1511; --surface: #161e19; --fg: #e4ebe6; --muted: #93a39a; --line: #2a352e;
+  --pitch: #1b4d32; --pitch-ink: #eef5f0; --ball: #ef6b5f; --hl: #1e2c24; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #0f1511; --surface: #161e19; --fg: #e4ebe6; --muted: #93a39a; --line: #2a352e;
+  --pitch: #1b4d32; --pitch-ink: #eef5f0; --ball: #ef6b5f; --hl: #1e2c24; color-scheme: dark }
+* { box-sizing: border-box }
+body { background: var(--bg); color: var(--fg); font-family: var(--body); line-height: 1.45 }
+.wrap { max-width: 1180px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)) }
+header { background: var(--pitch); color: var(--pitch-ink); margin-top: calc(-1 * env(safe-area-inset-top, 0px)); padding-top: env(safe-area-inset-top, 0px) }
+header .wrap { padding-block: 28px 24px }
+.eyebrow { font-size: 12px; letter-spacing: .12em; text-transform: uppercase; opacity: .8 }
+h1 { font-family: var(--display); font-weight: 700; font-size: clamp(34px, 6vw, 54px); line-height: 1; margin: 6px 0 10px; text-wrap: balance }
+.meta { font-size: 14px; opacity: .85; max-width: 70ch }
+.leaders { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin: 20px 0 8px }
+.leader { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; min-width: 0 }
+.leader .k { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted) }
+.leader .v { font-family: var(--display); font-size: 30px; font-weight: 700; line-height: 1.1; color: var(--pitch) }
+:root[data-theme="dark"] .leader .v { color: var(--fg) }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .leader .v { color: var(--fg) } }
+.leader .v small { font-size: 15px; color: var(--muted); font-weight: 600; margin-left: 4px }
+.leader .n { font-weight: 600; font-size: 14px; overflow-wrap: anywhere }
+.leader .t { font-size: 12px; color: var(--muted) }
+.controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 22px 0 12px }
+.tabs { display: flex; flex-wrap: wrap; gap: 4px; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 4px }
+.tabs button { font: 600 14px var(--body); border: 0; background: transparent; color: var(--muted); padding: 7px 12px; border-radius: 6px; cursor: pointer }
+.tabs button[aria-selected="true"] { background: var(--pitch); color: var(--pitch-ink) }
+.tabs button:focus-visible, select:focus-visible, input:focus-visible, th button:focus-visible { outline: 2px solid var(--ball); outline-offset: 2px }
+.filters { display: flex; flex-wrap: wrap; gap: 8px; margin-left: auto }
+select, input { font: 14px var(--body); color: var(--fg); background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 7px 10px }
+input { width: 190px }
+.note { font-size: 13px; color: var(--muted); margin: 0 0 8px }
+.tablebox { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 8px }
+table { border-collapse: collapse; width: 100%; font-size: 14px; font-variant-numeric: tabular-nums }
+th, td { padding: 8px 10px; text-align: right; white-space: nowrap; border-bottom: 1px solid var(--line) }
+th:first-child, td:first-child, th.l, td.l { text-align: left }
+td.rank { color: var(--muted); width: 1%; text-align: right }
+thead th { position: sticky; top: 0; background: var(--surface); font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); padding: 0 }
+th button { all: unset; display: block; padding: 10px; cursor: pointer; text-align: inherit; width: 100%; box-sizing: border-box }
+th button:hover { color: var(--fg) }
+th.sorted button { color: var(--ball) }
+th.sorted button::after { content: " \25BC"; font-size: 9px }
+th.sorted.asc button::after { content: " \25B2" }
+td.sorted { background: var(--hl); font-weight: 600 }
+tbody tr:hover td { background: var(--hl) }
+td.player { font-weight: 600 }
+.team { display: inline-block; font-size: 12px; color: var(--muted); font-weight: 500 }
+.pill { display: inline-block; font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--line) }
+.pill.win { color: var(--pitch); border-color: currentColor }
+.pill.draw { color: var(--muted) }
+.pill.nr { color: var(--ball); border-color: currentColor }
+:root[data-theme="dark"] .pill.win { color: #7fd1a0 }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .pill.win { color: #7fd1a0 } }
+.empty { padding: 24px; text-align: center; color: var(--muted) }
+footer { font-size: 12px; color: var(--muted); padding-block: 24px 40px }
+@media (max-width: 640px) { .filters { margin-left: 0; width: 100% } input { flex: 1; width: auto } }
+</style>
+
+<header><div class="wrap">
+  <div class="eyebrow">Youth TestTwenty Championship · Nov 2026</div>
+  <h1>TestTwenty 2026 Stats</h1>
+  <div class="meta" id="meta"></div>
+</div></header>
+
+<main class="wrap">
+  <section class="leaders" id="leaders" aria-label="Tournament leaders"></section>
+
+  <div class="controls">
+    <div class="tabs" role="tablist" id="tabs"></div>
+    <div class="filters">
+      <select id="team" aria-label="Filter by team"></select>
+      <select id="minq" aria-label="Minimum qualification"></select>
+      <input id="q" type="search" placeholder="Search player" aria-label="Search player">
+    </div>
+  </div>
+  <p class="note" id="note"></p>
+  <div class="tablebox"><table id="tbl"><thead></thead><tbody></tbody></table></div>
+</main>
+
+<footer class="wrap" id="foot"></footer>
+
+<script>
+const DATA = __DATA__;
+
+const num = v => (v === "-" || v === "" || v == null) ? null : Number(String(v).replace("*", ""));
+const VIEWS = {
+  batting: { label: "Batting", rows: DATA.batting, sort: "Runs", desc: true, player: true,
+    cols: ["Player","Team","Mat","Inns","NO","Runs","HS","Avg","BF","SR","30s","50s","100s","Ducks","4s","6s"],
+    qual: { key: "Runs", label: "runs", opts: [0, 20, 50, 100] },
+    note: "Avg = runs per dismissal. SR = runs per 100 balls. * = not out." },
+  bowling: { label: "Bowling", rows: DATA.bowling, sort: "Wkts", desc: true, player: true,
+    cols: ["Player","Team","Mat","Inns","Overs","Mdns","Runs","Wkts","BBI","Avg","Econ","SR","Dots","Dot%","WD","NB","3W+","5W+"],
+    qual: { key: "Balls", label: "overs", opts: [0, 4, 8, 12], scale: 6 },
+    note: "Econ = runs per over. SR = balls per wicket. Dot% = dot balls as a share of legal balls. Sort by Econ or Dots for the tightest bowlers." },
+  fielding: { label: "Fielding", rows: DATA.fielding, sort: "Total", desc: true, player: true,
+    cols: ["Player","Team","Catches","Run Outs","Total"], note: "Dismissals credited to the fielder on the scorecard." },
+  teams: { label: "Teams", rows: DATA.teams, sort: "W", desc: true,
+    cols: ["Team","P","W","L","D","NR","Runs For","Runs Against","Net Runs"], note: "NR = no result (abandoned for rain)." },
+  matches: { label: "Matches", rows: DATA.matches, sort: "Date", desc: false,
+    cols: ["Date","Match","Type","Result","Innings"], note: "Each match has four innings: one boys' and one girls' innings per side." },
+};
+const ASC_FIRST = new Set(["Player","Team","Econ","Avg_bowl","SR_bowl","Date","Match","Type","Result","L","Runs Against"]);
+const state = { view: "batting", sort: null, desc: true, team: "", q: "", min: 0 };
+
+// header + leaders
+const m = DATA.meta;
+document.getElementById("meta").textContent =
+  `${m.matches} matches, ${m.innings} innings, ${m.runs.toLocaleString()} runs, ${m.wickets} wickets, ${m.fours} fours and ${m.sixes} sixes. Teams: ${m.teams.join(", ")}.`;
+document.getElementById("foot").textContent =
+  `Source: scorecards on test20.gullyball.com, extracted ${m.extracted}. Stats include all played innings, including the rain-abandoned match on Nov 24.`;
+document.getElementById("leaders").innerHTML = DATA.leaders.map(l =>
+  `<div class="leader"><div class="k">${l.k}</div><div class="v">${l.v}${l.u ? `<small>${l.u}</small>` : ""}</div><div class="n">${l.n}</div><div class="t">${l.t}</div></div>`).join("");
+
+const tabs = document.getElementById("tabs");
+tabs.innerHTML = Object.entries(VIEWS).map(([k, v]) => `<button role="tab" id="tab-${k}" data-v="${k}">${v.label}</button>`).join("");
+tabs.addEventListener("click", e => { const b = e.target.closest("button"); if (b) setView(b.dataset.v); });
+
+const teamSel = document.getElementById("team"), minSel = document.getElementById("minq"), q = document.getElementById("q");
+teamSel.innerHTML = `<option value="">All teams</option>` + m.teams.map(t => `<option>${t}</option>`).join("");
+teamSel.onchange = () => { state.team = teamSel.value; render(); };
+minSel.onchange = () => { state.min = Number(minSel.value); render(); };
+q.oninput = () => { state.q = q.value.trim().toLowerCase(); render(); };
+
+function setView(v) {
+  state.view = v; const V = VIEWS[v];
+  state.sort = V.sort; state.desc = V.desc; state.min = 0;
+  for (const b of tabs.children) b.setAttribute("aria-selected", b.dataset.v === v);
+  q.hidden = !V.player; minSel.hidden = !V.qual; teamSel.hidden = v === "teams" || v === "matches";
+  if (V.qual) minSel.innerHTML = V.qual.opts.map(o => `<option value="${o}">${o ? `Min ${o} ${V.qual.label}` : `Any ${V.qual.label}`}</option>`).join("");
+  document.getElementById("note").textContent = V.note || "";
+  try { localStorage.setItem("t20view", v); } catch (e) {}
+  render();
+}
+
+function sortVal(r, c) {
+  if (c === "Overs") return r.Balls;
+  if (c === "BBI") return r.BBI === "-" ? null : (num(r.BBI.split("/")[0]) * 1000 - num(r.BBI.split("/")[1]));
+  if (c === "Date") return r.SortDate;
+  const n = num(r[c]);
+  return (n === null || isNaN(n)) ? (typeof r[c] === "string" && r[c] !== "-" ? r[c].toLowerCase() : null) : n;
+}
+
+function render() {
+  const V = VIEWS[state.view];
+  let rows = V.rows.filter(r =>
+    (!state.team || r.Team === state.team) &&
+    (!state.q || (r.Player || "").toLowerCase().includes(state.q)) &&
+    (!V.qual || num(r[V.qual.key]) >= state.min * (V.qual.scale || 1)));
+  const c = state.sort, d = state.desc ? -1 : 1;
+  rows = rows.slice().sort((a, b) => {
+    const x = sortVal(a, c), y = sortVal(b, c);
+    if (x === null && y === null) return 0; if (x === null) return 1; if (y === null) return -1;
+    return (x < y ? -1 : x > y ? 1 : 0) * d;
+  });
+  const thead = document.querySelector("#tbl thead"), tbody = document.querySelector("#tbl tbody");
+  const rankCol = V.player;
+  thead.innerHTML = "<tr>" + (rankCol ? `<th class="rank"><button tabindex="-1" aria-hidden="true">#</button></th>` : "") + V.cols.map(col =>
+    `<th class="${col === c ? "sorted" + (state.desc ? "" : " asc") : ""} ${["Player","Team","Match","Result","Type","Date","Innings"].includes(col) ? "l" : ""}" aria-sort="${col === c ? (state.desc ? "descending" : "ascending") : "none"}"><button data-c="${col}">${col}</button></th>`).join("") + "</tr>";
+  tbody.innerHTML = rows.length ? rows.map((r, i) => "<tr>" + (rankCol ? `<td class="rank">${i + 1}</td>` : "") + V.cols.map(col => {
+    let v = r[col] ?? "", cls = [];
+    if (col === c) cls.push("sorted");
+    if (["Player","Team","Match","Result","Type","Date","Innings"].includes(col)) cls.push("l");
+    if (col === "Player") cls.push("player");
+    if (col === "Team" && V.player) v = `<span class="team">${v}</span>`;
+    if (col === "Result") v = `<span class="pill ${r.Outcome}">${v}</span>`;
+    return `<td class="${cls.join(" ")}">${v}</td>`;
+  }).join("") + "</tr>").join("") : `<tr><td class="empty" colspan="${V.cols.length + 1}">No players match these filters.</td></tr>`;
+  thead.querySelectorAll("button[data-c]").forEach(b => b.onclick = () => {
+    const col = b.dataset.c;
+    if (state.sort === col) state.desc = !state.desc;
+    else { state.sort = col; state.desc = !(ASC_FIRST.has(col) || (state.view === "bowling" && ["Econ","Avg","SR","Runs","WD","NB"].includes(col))); }
+    render();
+  });
+}
+
+let start = "batting";
+try { const s = localStorage.getItem("t20view"); if (s && VIEWS[s]) start = s; } catch (e) {}
+setView(start);
+</script>
