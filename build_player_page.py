@@ -302,6 +302,10 @@ SKELETON = ("<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\
 
 if __name__ == "__main__":
     os.makedirs("docs", exist_ok=True)
+    names = {}
+    for q in PLAYERS:
+        with open(f"player_data/{q['slug']}.json", encoding="utf-8") as f:
+            names[q["slug"]] = q.get("name") or json.load(f)["player"]["name"]
     for p in PLAYERS:
         with open(f"player_data/{p['slug']}.json", encoding="utf-8") as f:
             D = json.load(f)
@@ -310,7 +314,14 @@ if __name__ == "__main__":
         with open(f"player_{p['role']}_template.html", encoding="utf-8") as f:
             tpl = f.read()
         title = f"{D['player']['name']} {'Bowling' if p['role'] == 'bowling' else 'Batting'}"
-        page = tpl.replace("__TITLE__", title).replace("__DATA__", json.dumps(D, ensure_ascii=False).replace("</", "<\\/"))
+        groups = []
+        for role, label in (("bowling", "Bowling"), ("batting", "Batting")):
+            opts = "".join(f'<option value="{q["slug"]}"{" selected" if q["slug"] == p["slug"] else ""}>{names[q["slug"]]}</option>'
+                           for q in PLAYERS if q["role"] == role)
+            if opts:
+                groups.append(f'<optgroup label="{label}">{opts}</optgroup>')
+        page = (tpl.replace("__TITLE__", title).replace("__PLAYER_OPTIONS__", "".join(groups))
+                .replace("__DATA__", json.dumps(D, ensure_ascii=False).replace("</", "<\\/")))
         with open(f"docs/{p['slug']}.html", "w", encoding="utf-8") as f:
             f.write(SKELETON + page + "\n</html>\n")
         print(f"\n== docs/{p['slug']}.html")

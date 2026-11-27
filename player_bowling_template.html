@@ -30,7 +30,13 @@ body { background: var(--bg); color: var(--fg); font-family: var(--body); line-h
 .wrap { max-width: 1080px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)) }
 header { background: var(--pitch); color: var(--pitch-ink); margin-top: calc(-1 * env(safe-area-inset-top, 0px)); padding-top: env(safe-area-inset-top, 0px) }
 header .wrap { padding-block: 22px 26px }
+.topbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px }
 .back { color: var(--pitch-ink); opacity: .85; font-size: 13px; text-decoration: none }
+.switch { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; letter-spacing: .06em; text-transform: uppercase; opacity: .9 }
+.switch select { font: 600 13px var(--body); letter-spacing: 0; text-transform: none; color: var(--pitch-ink); background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.35); border-radius: 999px; padding: 5px 30px 5px 12px; appearance: none; -webkit-appearance: none; cursor: pointer; max-width: 70vw;
+  background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%); background-position: calc(100% - 15px) 52%, calc(100% - 10px) 52%; background-size: 5px 5px; background-repeat: no-repeat }
+.switch select:focus-visible { outline: 2px solid var(--pitch-ink); outline-offset: 2px }
+.switch option, .switch optgroup { color: var(--fg); background: var(--surface) }
 .back:hover { opacity: 1; text-decoration: underline }
 .eyebrow { font-size: 12px; letter-spacing: .12em; text-transform: uppercase; opacity: .8; margin-top: 14px }
 h1 { font-family: var(--display); font-weight: 700; font-size: clamp(38px, 7vw, 60px); line-height: 1; margin: 4px 0 8px; text-wrap: balance }
@@ -38,7 +44,8 @@ h1 { font-family: var(--display); font-weight: 700; font-size: clamp(38px, 7vw, 
 h2 { font-family: var(--display); font-weight: 700; font-size: 28px; margin: 0 0 4px; text-wrap: balance }
 .sub { color: var(--muted); font-size: 14px; margin: 0 0 16px; max-width: 72ch }
 section { padding-block: 30px 6px }
-.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-top: 22px }
+.tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 22px }
+@media (max-width: 640px) { .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)) } }
 .tile { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; min-width: 0 }
 .tile .k { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted) }
 .tile .v { font-family: var(--display); font-size: 34px; font-weight: 700; line-height: 1.05; font-variant-numeric: tabular-nums }
@@ -110,7 +117,10 @@ footer { font-size: 12px; color: var(--muted); padding-block: 30px 44px }
 </style>
 
 <header><div class="wrap">
-  <a class="back" href="./">&larr; TestTwenty 2026 Stats</a>
+  <div class="topbar">
+    <a class="back" href="./">&larr; TestTwenty 2026 Stats</a>
+    <label class="switch">Player <select id="switch" aria-label="Switch player">__PLAYER_OPTIONS__</select></label>
+  </div>
   <div class="eyebrow" id="eyebrow"></div>
   <h1 id="name"></h1>
   <div class="meta" id="meta"></div>
@@ -186,6 +196,7 @@ footer { font-size: 12px; color: var(--muted); padding-block: 30px 44px }
 
 <script>
 const D = __DATA__;
+document.getElementById("switch").addEventListener("change", e => { location.href = e.target.value + ".html"; });
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();

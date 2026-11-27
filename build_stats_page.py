@@ -25,11 +25,34 @@ teams = load("test20_team_stats.csv")
 matches = load("test20_match_results.csv")
 inns = load("test20_innings_scores.csv")
 
+from players import PLAYERS  # noqa: E402
+
+page_of = {p["username"]: p["slug"] for p in PLAYERS}
 for rows in (bat, bowl, fld):
     for r in rows:
         r["Team"] = team_name(r["Team"])
+        if r.get("Username") in page_of:
+            r["_page"] = page_of[r["Username"]]
         r.pop("Username", None)
         r.pop("Gender", None)
+
+# cards for the player analytics section, from player_data/<slug>.json
+player_cards = []
+for p in PLAYERS:
+    try:
+        with open(f"player_data/{p['slug']}.json", encoding="utf-8") as f:
+            pd = json.load(f)
+    except FileNotFoundError:
+        continue
+    t, h = pd["totals"], pd["player"]
+    if p["role"] == "bowling":
+        headline, sub = f"{t['wkts']}/{t['runs']}", f"{t['overs']} ov · econ {t['econ']}"
+        style = h.get("bowling_style", "")
+    else:
+        headline, sub = f"{t['runs']} runs", f"{t['innings']} inns · SR {t['sr']}"
+        style = h.get("batting_style", "")
+    player_cards.append({"slug": p["slug"], "name": p.get("name") or h["name"], "team": h["team"], "role": p["role"],
+                         "style": style, "headline": headline, "sub": sub})
 for r in bowl:
     r["Balls"] = overs_to_balls(r["Overs"])
     r["Dot%"] = round(int(r["Dots"]) * 100 / r["Balls"], 1) if r["Balls"] else 0
@@ -81,13 +104,10 @@ meta = {
     "extracted": date.today().strftime("%d %b %Y"),
 }
 
-data = {"meta": meta, "leaders": leaders, "batting": bat, "bowling": bowl, "fielding": fld,
+data = {"meta": meta, "leaders": leaders, "players": player_cards, "batting": bat, "bowling": bowl, "fielding": fld,
         "teams": team_rows, "matches": match_rows}
 with open("page_template.html", encoding="utf-8") as f:
     html = f.read().replace("__DATA__", json.dumps(data, ensure_ascii=False).replace("</", "<\\/"))
-from players import PLAYERS  # noqa: E402
-
-html = html.replace("__PLAYER_LINKS__", "".join(f'<a href="{p["slug"]}.html">{p["label"]}</a>' for p in PLAYERS))
 with open("test20_stats_page.html", "w", encoding="utf-8") as f:
     f.write(html)
 print("Wrote test20_stats_page.html", len(html), "bytes")
