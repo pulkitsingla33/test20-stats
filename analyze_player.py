@@ -455,11 +455,12 @@ def player_header(user, raw, role):
         for inn in m["innings"]:
             if any(b["batsmanName"] == user for b in inn["batsManDetail"]):
                 team = inn["battingTeam"]
-        name = name or nm(user)
+        if not name and nm(user) != user:
+            name = nm(user)
         prof = m["profiles"].get(user) or {}
         bat, bowl = bat or prof.get("bat", []), bowl or prof.get("bowl", [])
     style = lambda skills: ", ".join(s.replace("_", " ").capitalize() for s in skills if "all_rounder" not in s)
-    return {"name": name, "team": TEAM_FIX.get(team, team), "username": user, "role": role,
+    return {"name": name or user, "team": TEAM_FIX.get(team, team), "username": user, "role": role,
             "batting_style": style(bat), "bowling_style": style(bowl)}
 
 
@@ -471,6 +472,8 @@ if __name__ == "__main__":
 
     for p in PLAYERS:
         head = player_header(p["username"], raw, p["role"])
+        if p.get("name"):
+            head["name"] = p["name"]
         if p["role"] == "bowling":
             dl, spells = analyse_bowling(p["username"], raw, results)
             out = summarise_bowling(p["username"], dl, spells, "test20_bowling_stats.csv")

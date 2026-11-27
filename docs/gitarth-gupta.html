@@ -225,7 +225,7 @@ $("eyebrow").textContent = [D.player.team, D.player.bowling_style, "Bowling anal
 $("name").textContent = D.player.name;
 const NUMW = ["zero","one","two","three","four","five","six","seven","eight","nine","ten"];
 $("meta").textContent = `Ball-by-ball analysis of his ${NUMW[D.spells.length] || D.spells.length} spell${D.spells.length > 1 ? "s" : ""} in the Youth TestTwenty Championship 2026 (${D.spells.map(shortDate).reverse().join(", ")}). ${T.overs} overs, ${T.wkts} wicket${T.wkts === 1 ? "" : "s"} for ${T.runs} runs.`;
-$("verdict-sub").textContent = `What the ball-by-ball record says. Every point is worked out from his ${T.balls} deliveries.`;
+$("verdict-sub").textContent = `What the ball-by-ball record says. Every point is worked out from his ${T.balls} deliveries.` + (T.balls < 48 ? ` That is a small sample, so treat these as early signs rather than settled patterns.` : "");
 $("spells-h").textContent = `The ${NUMW[D.spells.length] || D.spells.length} spell${D.spells.length > 1 ? "s" : ""}`;
 $("dist-sub").textContent = `All ${T.balls} legal deliveries${T.wides ? `, plus ${T.wides} wide${T.wides > 1 ? "s" : ""}` : ""}.`;
 $("avg-econ").textContent = C.all_econ; $("pool-econ").textContent = C.pool_econ;
@@ -233,11 +233,11 @@ $("foot").textContent = `Source: ball-by-ball scorecards on test20.gullyball.com
 
 const tiles = [
   ["Figures", `${T.wkts}/${T.runs}`, `${T.overs} overs`],
-  ["Economy", T.econ, `#${C.econ_rank[0]} of ${C.econ_rank[1]} · avg ${C.pool_econ}`],
-  ["Dot balls", `${T.dot_pct}%`, `#${C.dot_rank[0]} of ${C.dot_rank[1]} · ${T.dots} of ${T.balls}`],
+  ["Economy", T.econ, C.econ_rank[0] ? `#${C.econ_rank[0]} of ${C.econ_rank[1]} · avg ${C.pool_econ}` : `not ranked (under 8 overs) · avg ${C.pool_econ}`],
+  ["Dot balls", `${T.dot_pct}%`, C.dot_rank[0] ? `#${C.dot_rank[0]} of ${C.dot_rank[1]} · ${T.dots} of ${T.balls}` : `${T.dots} of ${T.balls} · avg ${C.pool_dot_pct}%`],
   ["Average", T.avg, "runs per wicket"],
   ["Strike rate", T.sr, "balls per wicket"],
-  ["Balls per boundary", T.balls_per_bnd, `${T.fours} fours, ${T.sixes} sixes`],
+  ["Balls per boundary", T.balls_per_bnd ?? "-", `${T.fours} four${T.fours === 1 ? "" : "s"}, ${T.sixes} six${T.sixes === 1 ? "" : "es"}`],
 ];
 $("tiles").innerHTML = tiles.map(([k, v, c]) => `<div class="tile"><div class="k">${k}</div><div class="v">${v}</div><div class="c">${c}</div></div>`).join("");
 $("strengths").innerHTML = D.insights.strengths.map(s => `<li>${s}</li>`).join("");

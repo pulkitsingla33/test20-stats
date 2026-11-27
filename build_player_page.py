@@ -70,16 +70,16 @@ def bowling(D):
     bnd = T["fours"] + T["sixes"]
     # dot balls
     if T["dot_pct"] >= C["pool_dot_pct"] + 3:
-        S.append(f"<b>Builds pressure with dot balls.</b> {T['dots']} of his {T['balls']} balls ({T['dot_pct']}%) were dots, "
-                 f"#{C['dot_rank'][0]} of {C['pool']} regular bowlers (average {C['pool_dot_pct']}%).")
+        S.append(f"<b>Builds pressure with dot balls.</b> {T['dots']} of his {T['balls']} balls ({T['dot_pct']}%) were dots"
+                 + (f", #{C['dot_rank'][0]} of {C['pool']} regular bowlers" if C['dot_rank'][0] else "") + f" (average {C['pool_dot_pct']}%).")
     elif T["dot_pct"] <= C["pool_dot_pct"] - 3:
-        W.append(f"<b>Not enough dot balls.</b> {T['dot_pct']}% dots against a tournament average of {C['pool_dot_pct']}% "
-                 f"(#{C['dot_rank'][0]} of {C['pool']}).")
+        W.append(f"<b>Not enough dot balls.</b> {T['dot_pct']}% dots against a tournament average of {C['pool_dot_pct']}%"
+                 + (f" (#{C['dot_rank'][0]} of {C['pool']})." if C['dot_rank'][0] else "."))
     # economy
     if T["econ"] <= C["pool_econ"] - 0.4:
-        S.append(f"<b>Economical.</b> {T['econ']} an over ranks #{C['econ_rank'][0]} of {C['pool']} regular bowlers (average {C['pool_econ']}).")
+        S.append(f"<b>Economical.</b> {T['econ']} an over" + (f", #{C['econ_rank'][0]} of {C['pool']} regular bowlers" if C['econ_rank'][0] else "") + f" (average {C['pool_econ']}).")
     elif T["econ"] >= C["pool_econ"] + 0.4:
-        W.append(f"<b>Expensive overall.</b> {T['econ']} an over against a tournament average of {C['pool_econ']} (#{C['econ_rank'][0]} of {C['pool']}).")
+        W.append(f"<b>Expensive overall.</b> {T['econ']} an over against a tournament average of {C['pool_econ']}" + (f" (#{C['econ_rank'][0]} of {C['pool']})." if C['econ_rank'][0] else "."))
     # versus rest of attack
     cheaper = [s for s in sp if s["others_econ"] and econ(s["figures"]["runs"], s["figures"]["balls"]) < s["others_econ"]]
     if cheaper and len(cheaper) >= len(sp) / 2:
@@ -88,8 +88,9 @@ def bowling(D):
     # spell shape
     so = {r["key"]: r for r in D["by_spell_over"]}
     if first["econ"] - later["econ"] >= 1.5:
+        fb = first['fours'] + first['sixes']
         W.append(f"<b>Expensive first overs.</b> His first over of a spell has cost {first['econ']} an over, with "
-                 f"{first['fours'] + first['sixes']} of his {bnd} boundaries.")
+                 + (f"all {bnd} of his boundaries." if fb == bnd and bnd > 1 else f"{fb} of his {bnd} boundaries."))
         S.append(f"<b>Settles into a spell.</b> After the first over his economy drops to {later['econ']}.")
     elif later["econ"] - first["econ"] >= 1.5:
         S.append(f"<b>Strong opening overs.</b> His first over of a spell costs only {first['econ']} an over "
@@ -113,8 +114,9 @@ def bowling(D):
         set_w = [w for w in D["wickets"] if w["batter_balls_before"] >= 10]
         if s_["econ"] - n["econ"] >= 1.5:
             S.append(f"<b>Tough on new batters.</b> Economy {n['econ']} against batters in their first 10 balls.")
+            sb_ = s_['fours'] + s_['sixes']
             W.append(f"<b>Set batters get after him.</b> Once a batter has faced 10 balls, his economy rises to {s_['econ']} "
-                     f"({s_['fours'] + s_['sixes']} of {bnd} boundaries).")
+                     + (f"(all {bnd} boundaries)." if sb_ == bnd and bnd > 1 else f"({sb_} of {bnd} boundaries)."))
         elif n["econ"] - s_["econ"] >= 1.5:
             W.append(f"<b>New batters get away.</b> Economy {n['econ']} against batters in their first 10 balls, "
                      f"with {n['fours'] + n['sixes']} of the {bnd} boundaries.")
@@ -127,7 +129,7 @@ def bowling(D):
         S.append(f"<b>Takes wickets regularly.</b> One every {T['sr']} balls.")
     elif not T["wkts"] or T["sr"] >= 24:
         W.append(f"<b>Not taking enough wickets.</b> {plural(T['wkts'], 'wicket')} in {T['overs']} overs"
-                 + (f", one every {T['sr']} balls" if T["wkts"] else "") + f" (#{C['wkts_rank'][0]} of {C['pool']} for wickets).")
+                 + (f", one every {T['sr']} balls" if T["wkts"] else "") + (f" (#{C['wkts_rank'][0]} of {C['pool']} for wickets)." if C['wkts_rank'][0] else "."))
     # response to boundaries
     ab = D["after"].get("boundary", {})
     ab_tot, ab_good = sum(ab.values()), ab.get("Dot", 0) + ab.get("W", 0)
@@ -139,7 +141,7 @@ def bowling(D):
     # extras
     ex = T["wides"] + T["noballs"]
     if ex * 48 <= T["balls"]:
-        S.append(f"<b>Disciplined.</b> {plural(T['wides'], 'wide')} and {plural(T['noballs'], 'no-ball')} in {T['balls']} balls.")
+        S.append(f"<b>Disciplined.</b> " + ("No wides or no-balls" if not ex else f"{plural(T['wides'], 'wide')} and {plural(T['noballs'], 'no-ball')}") + f" in {T['balls']} balls.")
     elif ex * 24 >= T["balls"]:
         W.append(f"<b>Too many extras.</b> {plural(T['wides'], 'wide')} and {plural(T['noballs'], 'no-ball')} in {T['overs']} overs.")
     # boundary profile
@@ -151,9 +153,19 @@ def bowling(D):
     bb = D["by_ball"]
     avg_ball = sum(b["runs"] for b in bb) / len(bb)
     worst_b, best_b = max(bb, key=lambda b: b["runs"]), min(bb, key=lambda b: b["runs"])
-    if worst_b["runs"] >= 1.6 * avg_ball and worst_b["runs"] >= 12:
+    if worst_b["runs"] >= 1.6 * avg_ball and worst_b["runs"] >= 12 and worst_b["balls"] >= 10:
         W.append(f"<b>Ball {worst_b['key']} of the over.</b> It has cost {worst_b['runs']} runs from {worst_b['balls']} balls "
-                 f"({worst_b['fours']} fours, {worst_b['sixes']} sixes), against just {best_b['runs']} off ball {best_b['key']}.")
+                 f"({plural(worst_b['fours'], 'four')}, {plural(worst_b['sixes'], 'six', 'sixes')}), against just {best_b['runs']} off ball {best_b['key']}.")
+    # one costly over-of-spell position not already covered
+    said = {1} if first["econ"] - later["econ"] >= 1.5 else set()
+    if later["econ"] - first["econ"] >= 1.5 and so:
+        said.add(max(so))
+    costly = [r for r in so.values() if r["balls"] >= 18 and r["econ"] >= T["econ"] + 3 and r["key"] not in said]
+    if costly:
+        r = max(costly, key=lambda r: r["econ"])
+        W.append(f"<b>His {['1st','2nd','3rd','4th'][r['key'] - 1]} over of a spell.</b> It has cost {r['econ']} an over "
+                 f"({r['runs']} runs in {r['balls'] // 6} overs, {plural(r['fours'] + r['sixes'], 'boundary', 'boundaries')}), "
+                 f"against {T['econ']} overall.")
     # chase pressure
     chase_good = [s for s in sp if s.get("req_rate") and econ(s["figures"]["runs"], s["figures"]["balls"]) < s["req_rate"] - 1]
     if chase_good:
