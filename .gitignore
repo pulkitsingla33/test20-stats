@@ -4,3 +4,4 @@ __pycache__/
 scrape_log.txt
 extract_test20_stats.orig.py
 player_data/raw_matches_full.json
+player_data/raw/

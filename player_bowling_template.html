@@ -64,7 +64,7 @@ section { padding-block: 30px 6px }
 .legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 13px; color: var(--muted); margin-top: 8px }
 .legend span { display: inline-flex; align-items: center; gap: 6px }
 .legend i { width: 10px; height: 10px; border-radius: 2px; display: inline-block }
-.spells { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px }
+.spells { display: grid; grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr)); gap: 14px }
 .spell { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; min-width: 0; border-top: 4px solid var(--sc) }
 .spell .when { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em }
 .spell .fig { font-family: var(--display); font-size: 36px; font-weight: 700; line-height: 1 ; margin: 6px 0 2px; font-variant-numeric: tabular-nums }
@@ -121,7 +121,7 @@ footer { font-size: 12px; color: var(--muted); padding-block: 30px 44px }
 
   <section>
     <h2>Strengths and weaknesses</h2>
-    <p class="sub">What the ball-by-ball record says. Every point is worked out from his 72 deliveries.</p>
+    <p class="sub" id="verdict-sub"></p>
     <div class="verdict">
       <div class="vcol s"><h3>Strengths</h3><ul id="strengths"></ul></div>
       <div class="vcol w"><h3>Areas to work on</h3><ul id="weaknesses"></ul></div>
@@ -129,14 +129,14 @@ footer { font-size: 12px; color: var(--muted); padding-block: 30px 44px }
   </section>
 
   <section>
-    <h2>The three spells</h2>
-    <p class="sub">Four overs in each match. "Rest of attack" is the economy of every other bowler in that innings.</p>
+    <h2 id="spells-h"></h2>
+    <p class="sub"> "Rest of attack" is the economy of every other bowler in that innings.</p>
     <div class="spells" id="spells"></div>
   </section>
 
   <section>
     <h2>Over by over</h2>
-    <p class="sub">Runs conceded in each of his 12 overs, in the order he bowled them. A marker above a bar means he took a wicket in that over.</p>
+    <p class="sub">Runs conceded in each of his overs, in the order he bowled them. A marker above a bar means he took a wicket in that over.</p>
     <div class="card"><div class="chart" id="c-overs"></div><div class="legend" id="lg-overs"></div></div>
   </section>
 
@@ -145,8 +145,8 @@ footer { font-size: 12px; color: var(--muted); padding-block: 30px 44px }
     <p class="sub">Where his runs go: by position in the over, by how far into a spell he is, and by result of each ball.</p>
     <div class="grid2">
       <div class="card"><h3>Runs by ball of the over</h3><p class="sub">Total across all 12 overs. Dot % is shown under each ball.</p><div class="chart" id="c-ball"></div></div>
-      <div class="card"><h3>Economy by over of the spell</h3><p class="sub">His 1st, 2nd, 3rd and 4th over in each match, all three matches together.</p><div class="chart" id="c-spellover"></div></div>
-      <div class="card"><h3>What each ball produced</h3><p class="sub">All 72 legal deliveries, plus 1 wide.</p><div class="chart" id="c-dist"></div></div>
+      <div class="card"><h3>Economy by over of the spell</h3><p class="sub">His 1st, 2nd, 3rd and 4th over in each match, all matches together.</p><div class="chart" id="c-spellover"></div></div>
+      <div class="card"><h3>What each ball produced</h3><p class="sub" id="dist-sub"></p><div class="chart" id="c-dist"></div></div>
       <div class="card"><h3>What came next</h3><p class="sub">The ball after a boundary, and the ball after a dot, within the same spell.</p><div class="chart" id="c-next"></div></div>
     </div>
   </section>
@@ -159,7 +159,7 @@ footer { font-size: 12px; color: var(--muted); padding-block: 30px 44px }
 
   <section>
     <h2>Wickets</h2>
-    <p class="sub">The four batters he dismissed, and how each over unfolded up to the wicket.</p>
+    <p class="sub">Every batter he dismissed, and how each over unfolded up to the wicket.</p>
     <div class="wkts" id="wkts"></div>
     <p class="note" id="runout"></p>
   </section>
@@ -191,7 +191,8 @@ const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;
 const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
 const SC = ["--s1", "--s2", "--s3"];
 const matchColor = {}; D.spells.forEach((s, i) => matchColor[s.match] = SC[i]);
-const shortDate = s => s.date.split(",")[0].replace(/^(\w+) (\d+)/, "$2 $1");
+const shortDate = s => s.short || s.date.split(",")[0].replace(/^(\w+) (\d+)/, "$2 $1");
+const HOW = (t, f) => ({ catch: `Caught ${f}`, caught: `Caught ${f}`, stumped: `Stumped ${f}`, bowled: "Bowled", lbw: "LBW", hitWicket: "Hit wicket", caughtAndBowled: "Caught and bowled" }[t] || t);
 
 // tooltip
 const tip = $("tip");
@@ -214,9 +215,13 @@ document.addEventListener("click", hideTip);
 
 // header
 const T = D.totals, C = D.comparison;
-$("eyebrow").textContent = `${D.player.team} · Bowling analytics`;
+$("eyebrow").textContent = [D.player.team, D.player.bowling_style, "Bowling analytics"].filter(Boolean).join(" · ");
 $("name").textContent = D.player.name;
-$("meta").textContent = `Ball-by-ball analysis of his three spells in the Youth TestTwenty Championship 2026 (${D.spells.map(shortDate).reverse().join(", ")}). ${T.overs} overs, ${T.wkts} wickets for ${T.runs} runs.`;
+const NUMW = ["zero","one","two","three","four","five","six","seven","eight","nine","ten"];
+$("meta").textContent = `Ball-by-ball analysis of his ${NUMW[D.spells.length] || D.spells.length} spell${D.spells.length > 1 ? "s" : ""} in the Youth TestTwenty Championship 2026 (${D.spells.map(shortDate).reverse().join(", ")}). ${T.overs} overs, ${T.wkts} wicket${T.wkts === 1 ? "" : "s"} for ${T.runs} runs.`;
+$("verdict-sub").textContent = `What the ball-by-ball record says. Every point is worked out from his ${T.balls} deliveries.`;
+$("spells-h").textContent = `The ${NUMW[D.spells.length] || D.spells.length} spell${D.spells.length > 1 ? "s" : ""}`;
+$("dist-sub").textContent = `All ${T.balls} legal deliveries${T.wides ? `, plus ${T.wides} wide${T.wides > 1 ? "s" : ""}` : ""}.`;
 $("avg-econ").textContent = C.all_econ; $("pool-econ").textContent = C.pool_econ;
 $("foot").textContent = `Source: ball-by-ball scorecards on test20.gullyball.com. Rankings compare the ${C.pool} bowlers who bowled at least 8 overs in the tournament. The scorer did not record line, length or shot direction, so those can't be analysed.`;
 
@@ -233,6 +238,7 @@ $("strengths").innerHTML = D.insights.strengths.map(s => `<li>${s}</li>`).join("
 $("weaknesses").innerHTML = D.insights.weaknesses.map(s => `<li>${s}</li>`).join("");
 
 // spells
+{ const n = D.spells.length; $("spells").style.setProperty("--cols", n <= 3 ? n : n === 4 ? 2 : 3); }
 $("spells").innerHTML = D.spells.slice().reverse().map(s => {
   const f = s.figures, econ = (f.runs * 6 / f.balls).toFixed(2);
   const dl = D.deliveries.filter(d => d.match === s.match);
@@ -286,7 +292,7 @@ function vbars(host, items, opts) {
   host.appendChild(s);
 }
 function hbars(host, items, opts = {}) {
-  const W = 520, rowH = 30, m = { l: opts.left || 110, r: 60 }, H = items.length * rowH + 8;
+  const W = 400, rowH = 30, m = { l: opts.left || 110, r: 60 }, H = items.length * rowH + 8;
   const s = svg(W, H), max = Math.max(...items.map(d => d.v)) || 1, iw = W - m.l - m.r;
   items.forEach((d, i) => {
     const y = 4 + i * rowH, h = 18, w = d.v / max * iw;
@@ -307,7 +313,8 @@ const ovItems = D.overs.map(o => ({
   x: `${o.over}`, x2: o.spell_over === 1 ? shortDate(o) : "",
   tip: `<b>${shortDate(o)}, over ${o.over}</b>${o.runs} runs${o.wkts ? `, ${o.wkts} wicket` : ""}<br>${o.balls.join("  ")}`,
 }));
-vbars($("c-overs"), ovItems, { w: 760, h: 240, max: 16, tick: 4, gap: .3, bottom: 38 });
+const niceMax = (v, t) => Math.max(t, Math.ceil((v * 1.15) / t) * t);
+vbars($("c-overs"), ovItems, { w: 760, h: 240, max: niceMax(Math.max(...D.overs.map(o => o.runs)), 4), tick: 4, gap: .3, bottom: 38 });
 $("lg-overs").innerHTML = D.spells.map(s => `<span><i style="background: var(${matchColor[s.match]})"></i>${shortDate(s)} v ${esc(s.batting_team)}</span>`).join("") +
   `<span style="color: var(--ball); font-weight:600">W</span><span>= wicket in the over · numbers under the bars are the over of the innings</span>`;
 
@@ -315,13 +322,13 @@ $("lg-overs").innerHTML = D.spells.map(s => `<span><i style="background: var(${m
 vbars($("c-ball"), D.by_ball.map(b => ({
   v: b.runs, label: b.runs, mark: b.wkts ? "W".repeat(b.wkts) : null, x: `Ball ${b.key}`, x2: `${Math.round(b.dot_pct)}% dots`,
   tip: `<b>Ball ${b.key} of the over</b>${b.runs} runs from ${b.balls} balls<br>${b.dots} dots, ${b.fours} fours, ${b.sixes} sixes, ${b.wkts} wickets`,
-})), { w: 420, h: 220, max: 28, tick: 7, bottom: 40 });
+})), { w: 420, h: 220, max: niceMax(Math.max(...D.by_ball.map(b => b.runs)), 5), tick: 5, bottom: 40 });
 
 // spell over
 vbars($("c-spellover"), D.by_spell_over.map(b => ({
   v: b.econ, label: b.econ.toFixed(1), mark: b.wkts ? "W".repeat(b.wkts) : null, x: ["1st", "2nd", "3rd", "4th"][b.key - 1] + " over",
   tip: `<b>${["1st", "2nd", "3rd", "4th"][b.key - 1]} over of a spell</b>${b.runs} runs from ${b.balls} balls (economy ${b.econ})<br>${b.fours + b.sixes} boundaries, ${b.wkts} wickets`,
-})), { w: 420, h: 220, max: 10, tick: 2 });
+})), { w: 420, h: 220, max: niceMax(Math.max(...D.by_spell_over.map(b => b.econ)), 2), tick: 2 });
 
 // distribution
 const dist = D.distribution, legal = T.balls;
@@ -356,7 +363,7 @@ $("wkts").innerHTML = D.wickets.map(w => {
   const over = D.deliveries.filter(d => d.match === w.match && d.over === w.over && d.ball <= w.ball);
   const sp = D.spells.find(s => s.match === w.match);
   return `<div class="wk"><div class="who">${esc(w.batter_name)}</div>
-  <div class="how">${w.out_type === "stumped" ? "Stumped" : "Caught"} ${esc(w.fielder_name)} · ${shortDate(sp)}, over ${w.over}.${w.ball} · out for ${w.batter_runs_before} (${w.batter_balls_before + 1} balls)</div>
+  <div class="how">${HOW(w.out_type, w.fielder_name)} · ${shortDate(sp)}, over ${w.over}.${w.ball} · out for ${w.batter_runs_before} (${w.batter_balls_before + 1} balls)</div>
   <div class="story"><span class="note">Over so far:</span>${over.map(chipFor).join("")}</div>
   <div class="how" style="margin-top:6px">Score ${w.score_before}/${w.wkts_before} when he struck.</div></div>`;
 }).join("");
@@ -364,7 +371,7 @@ if (D.run_outs.length) $("runout").textContent = `Also: ${D.run_outs.map(r => `$
 
 // matchups
 $("matchups").innerHTML = `<thead><tr><th>Batter</th><th>Balls</th><th>Runs</th><th>Dots</th><th>4s</th><th>6s</th><th>Out</th><th>Strike rate</th></tr></thead><tbody>` +
-  D.matchups.map(m => `<tr><td>${esc(m.key)}</td><td>${m.balls}</td><td>${m.runs}</td><td>${m.dots}</td><td>${m.fours}</td><td>${m.sixes}</td><td>${m.wkts ? "Yes" : ""}</td><td>${m.sr_against.toFixed(1)}</td></tr>`).join("") + "</tbody>";
+  D.matchups.map(m => `<tr><td>${esc(m.key)}</td><td>${m.balls}</td><td>${m.runs}</td><td>${m.dots}</td><td>${m.fours}</td><td>${m.sixes}</td><td>${m.wkts ? "Yes" : ""}</td><td>${m.sr.toFixed(1)}</td></tr>`).join("") + "</tbody>";
 
 // ball log
 $("log").innerHTML = D.spells.slice().reverse().map(s => {
@@ -378,7 +385,7 @@ $("log").innerHTML = D.spells.slice().reverse().map(s => {
 }).join("");
 document.querySelectorAll("#log .chip").forEach(b => {
   const d = D.deliveries[+b.dataset.i];
-  const res = d.wicket ? `WICKET (${d.out_type === "stumped" ? "stumped" : "caught"} ${d.fielder_name})` : d.runs === 0 ? "Dot ball" : `${d.runs} run${d.runs > 1 ? "s" : ""}`;
+  const res = d.wicket ? `WICKET (${HOW(d.out_type, d.fielder_name).toLowerCase()})` : d.runs === 0 ? "Dot ball" : `${d.runs} run${d.runs > 1 ? "s" : ""}`;
   const chase = d.need != null ? `<br>Needed ${d.need} from ${d.balls_left} balls` : "";
   bindTip(b, `<b>${d.over}.${d.ball} · ${esc(d.batter_name)}</b>${res}${d.wides ? " (after a wide)" : ""}<br>Batter on ${d.batter_runs_before} (${d.batter_balls_before} balls) · score ${d.score_before}/${d.wkts_before}${chase}${d.commentary ? `<br><i>${esc(d.commentary)}</i>` : ""}`);
 });

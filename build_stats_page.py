@@ -85,6 +85,9 @@ data = {"meta": meta, "leaders": leaders, "batting": bat, "bowling": bowl, "fiel
         "teams": team_rows, "matches": match_rows}
 with open("page_template.html", encoding="utf-8") as f:
     html = f.read().replace("__DATA__", json.dumps(data, ensure_ascii=False).replace("</", "<\\/"))
+from players import PLAYERS  # noqa: E402
+
+html = html.replace("__PLAYER_LINKS__", "".join(f'<a href="{p["slug"]}.html">{p["label"]}</a>' for p in PLAYERS))
 with open("test20_stats_page.html", "w", encoding="utf-8") as f:
     f.write(html)
 print("Wrote test20_stats_page.html", len(html), "bytes")
