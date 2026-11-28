@@ -5,4 +5,6 @@ PLAYERS = [
     {"slug": "ashutosh-pandya", "username": "ttqaeurpandyaa02", "name": "Ashutosh Pandya", "role": "bowling", "label": "Ashutosh Pandya (bowling)"},
     {"slug": "vasanth-rajagopalan", "username": "ttqassavasanth16", "role": "bowling", "label": "Vasanth Rajagopalan (bowling)"},
     {"slug": "kavin-neeraj-chaddha", "username": "ttqaeurkavinne09", "role": "batting", "label": "Kavin Neeraj Chaddha (batting)"},
+    {"slug": "vansh-gemini", "username": "ttqaausvanshge17", "role": "batting", "label": "Vansh Gemini (batting)"},
+    {"slug": "dhruv-pise", "username": "ttqaausdhruvsh06", "role": "batting", "label": "Dhruv Shrikant Pise (batting)"},
 ]

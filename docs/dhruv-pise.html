@@ -1,0 +1,413 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font-size:14px}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>Dhruv Shrikant Pise Batting</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Layout: pitch-green header band, verdict up front, then sections that move from summary to ball-by-ball detail */
+:root {
+  --bg: #f5f7f4; --surface: #ffffff; --fg: #18221c; --muted: #5d6b62; --faint: #8a968e; --line: #dde3dd;
+  --pitch: #1f5b3a; --pitch-ink: #ffffff; --ball: #b3261e; --hl: #e7f0ea;
+  --good: #1f7a45; --bad: #b3261e;
+  --s1: #2a78d6; --s2: #eb6834; --s3: #1baf7a; --s4: #eda100; --s5: #e87ba4;
+  --chip-dot: #e9ede9; --chip-run: #cfe0d5; --chip-four: #f4c9b5; --chip-six: #eb6834; --chip-w: #1f5b3a; --chip-w-ink: #ffffff;
+  --display: "Barlow Condensed", "Arial Narrow", system-ui, sans-serif;
+  --body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0f1511; --surface: #161e19; --fg: #e4ebe6; --muted: #93a39a; --faint: #6d7b73; --line: #2a352e;
+  --pitch: #1b4d32; --pitch-ink: #eef5f0; --ball: #ef6b5f; --hl: #1e2c24; --good: #6fcf97; --bad: #ef6b5f;
+  --s1: #3987e5; --s2: #d95926; --s3: #199e70; --s4: #c98500; --s5: #d55181;
+  --chip-dot: #222c26; --chip-run: #2d4a39; --chip-four: #6b3a26; --chip-six: #d95926; --chip-w: #6fcf97; --chip-w-ink: #0f1511;
+  color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #0f1511; --surface: #161e19; --fg: #e4ebe6; --muted: #93a39a; --faint: #6d7b73; --line: #2a352e;
+  --pitch: #1b4d32; --pitch-ink: #eef5f0; --ball: #ef6b5f; --hl: #1e2c24; --good: #6fcf97; --bad: #ef6b5f;
+  --s1: #3987e5; --s2: #d95926; --s3: #199e70; --s4: #c98500; --s5: #d55181;
+  --chip-dot: #222c26; --chip-run: #2d4a39; --chip-four: #6b3a26; --chip-six: #d95926; --chip-w: #6fcf97; --chip-w-ink: #0f1511;
+  color-scheme: dark }
+* { box-sizing: border-box }
+body { background: var(--bg); color: var(--fg); font-family: var(--body); line-height: 1.5 }
+.wrap { max-width: 1080px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)) }
+header { background: var(--pitch); color: var(--pitch-ink); margin-top: calc(-1 * env(safe-area-inset-top, 0px)); padding-top: env(safe-area-inset-top, 0px) }
+header .wrap { padding-block: 22px 26px }
+.topbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px }
+.back { color: var(--pitch-ink); opacity: .85; font-size: 13px; text-decoration: none }
+.switch { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; letter-spacing: .06em; text-transform: uppercase; opacity: .9 }
+.switch select { font: 600 13px var(--body); letter-spacing: 0; text-transform: none; color: var(--pitch-ink); background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.35); border-radius: 999px; padding: 5px 30px 5px 12px; appearance: none; -webkit-appearance: none; cursor: pointer; max-width: 70vw;
+  background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%); background-position: calc(100% - 15px) 52%, calc(100% - 10px) 52%; background-size: 5px 5px; background-repeat: no-repeat }
+.switch select:focus-visible { outline: 2px solid var(--pitch-ink); outline-offset: 2px }
+.switch option, .switch optgroup { color: var(--fg); background: var(--surface) }
+.back:hover { opacity: 1; text-decoration: underline }
+.eyebrow { font-size: 12px; letter-spacing: .12em; text-transform: uppercase; opacity: .8; margin-top: 14px }
+h1 { font-family: var(--display); font-weight: 700; font-size: clamp(38px, 7vw, 60px); line-height: 1; margin: 4px 0 8px; text-wrap: balance }
+.meta { font-size: 14px; opacity: .88; max-width: 72ch }
+h2 { font-family: var(--display); font-weight: 700; font-size: 28px; margin: 0 0 4px; text-wrap: balance }
+.sub { color: var(--muted); font-size: 14px; margin: 0 0 16px; max-width: 72ch }
+section { padding-block: 30px 6px }
+.tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 22px }
+@media (max-width: 640px) { .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)) } }
+.tile { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; min-width: 0 }
+.tile .k { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted) }
+.tile .v { font-family: var(--display); font-size: 34px; font-weight: 700; line-height: 1.05; font-variant-numeric: tabular-nums }
+.tile .c { font-size: 12px; color: var(--muted) }
+.verdict { display: grid; grid-template-columns: 1fr 1fr; gap: 14px }
+.vcol { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 16px 18px; min-width: 0 }
+.vcol h3 { margin: 0 0 8px; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; display: flex; align-items: center; gap: 8px }
+.vcol.s h3 { color: var(--good) } .vcol.w h3 { color: var(--bad) }
+.vcol h3::before { content: ""; width: 10px; height: 10px; border-radius: 2px; background: currentColor }
+.vcol ul { margin: 0; padding-left: 18px; display: grid; gap: 8px; font-size: 14px }
+.vcol li b { font-variant-numeric: tabular-nums }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 16px; min-width: 0 }
+.card h3 { margin: 0 0 2px; font-size: 15px }
+.card .sub { margin-bottom: 10px; font-size: 13px }
+.chart { width: 100%; overflow-x: auto }
+.chart svg { display: block; width: 100%; height: auto; min-width: 300px }
+.chart text { fill: var(--muted); font: 11px var(--body); font-variant-numeric: tabular-nums }
+.chart .val { fill: var(--fg); font-weight: 600 }
+.chart .grid { stroke: var(--line); stroke-width: 1 }
+.chart .hit { fill: transparent; cursor: default }
+.chart .hit:hover + .bar, .chart .bar.on { opacity: .8 }
+.legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 13px; color: var(--muted); margin-top: 8px }
+.legend span { display: inline-flex; align-items: center; gap: 6px }
+.legend i { width: 10px; height: 10px; border-radius: 2px; display: inline-block }
+.spells { display: grid; grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr)); gap: 14px }
+.spell { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; min-width: 0; border-top: 4px solid var(--sc) }
+.spell .when { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em }
+.spell .fig { font-family: var(--display); font-size: 36px; font-weight: 700; line-height: 1 ; margin: 6px 0 2px; font-variant-numeric: tabular-nums }
+.spell .fig small { font-size: 16px; color: var(--muted); font-weight: 600 }
+.spell dl { display: grid; grid-template-columns: auto 1fr; gap: 3px 10px; font-size: 13px; margin: 10px 0 0 }
+.spell dt { color: var(--muted) } .spell dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums }
+.spell .ctx { font-size: 13px; margin-top: 10px; color: var(--fg); border-top: 1px solid var(--line); padding-top: 10px }
+.splits { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums }
+.splits th, .splits td { padding: 8px 8px; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap }
+.splits th:first-child, .splits td:first-child { text-align: left }
+.splits thead th { font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); font-weight: 600 }
+.splits .group td { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); padding-top: 16px; font-weight: 600 }
+.econbar { display: inline-block; height: 8px; border-radius: 0 4px 4px 0; background: var(--pitch); vertical-align: middle; margin-left: 8px }
+:root[data-theme="dark"] .econbar { background: var(--good) }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .econbar { background: var(--good) } }
+.tablebox { overflow-x: auto }
+.wkts { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px }
+.wk { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; min-width: 0 }
+.wk .who { font-weight: 600 }
+.wk .how { font-size: 13px; color: var(--muted) }
+.wk .story { font-size: 13px; margin-top: 8px; display: flex; gap: 5px; flex-wrap: wrap; align-items: center }
+.overs { display: grid; gap: 18px }
+.ovrow { display: grid; grid-template-columns: 74px 1fr 64px; gap: 10px; align-items: center }
+.ovrow .lab { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums }
+.ovrow .tot { font-size: 13px; text-align: right; font-variant-numeric: tabular-nums }
+.balls { display: flex; flex-wrap: wrap; gap: 6px; min-width: 0 }
+.chip { all: unset; box-sizing: border-box; min-width: 30px; height: 30px; padding: 0 6px; border-radius: 15px; display: inline-flex; align-items: center; justify-content: center; font: 600 13px var(--body); background: var(--chip-run); color: var(--fg); cursor: pointer; font-variant-numeric: tabular-nums }
+.chip.dot { background: var(--chip-dot); color: var(--muted) }
+.chip.four { background: var(--chip-four) }
+.chip.six { background: var(--chip-six); color: #fff }
+.chip.w { background: var(--chip-w); color: var(--chip-w-ink) }
+.chip.wd { outline: 2px dashed var(--faint); outline-offset: -2px }
+.chip:focus-visible { outline: 2px solid var(--ball); outline-offset: 2px }
+.chip.sm { min-width: 24px; height: 24px; font-size: 12px }
+.spellhead { font-weight: 600; margin-bottom: 6px; display: flex; align-items: center; gap: 8px }
+.spellhead i { width: 10px; height: 10px; border-radius: 2px; display: inline-block }
+#tip { position: fixed; z-index: 30; pointer-events: none; background: var(--fg); color: var(--bg); font-size: 12px; line-height: 1.4; padding: 8px 10px; border-radius: 6px; max-width: 260px; box-shadow: 0 4px 14px rgba(0,0,0,.2) }
+#tip b { display: block; font-size: 13px }
+.note { font-size: 13px; color: var(--muted) }
+footer { font-size: 12px; color: var(--muted); padding-block: 30px 44px }
+@media (max-width: 760px) { .verdict, .grid2, .spells, .wkts { grid-template-columns: 1fr } .ovrow { grid-template-columns: 60px 1fr 52px } }
+@media (prefers-reduced-motion: no-preference) { .chip { transition: transform .12s } .chip:hover { transform: translateY(-2px) } }
+.worm path.line { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round }
+.worm .xh { stroke: var(--faint); stroke-width: 1; stroke-dasharray: 3 3 }
+.inncard .fig small { font-size: 16px }
+</style>
+
+<header><div class="wrap">
+  <div class="topbar">
+    <a class="back" href="./">&larr; TestTwenty 2026 Stats</a>
+    <label class="switch">Player <select id="switch" aria-label="Switch player"><optgroup label="Bowling"><option value="chirag-singla">Chirag Singla</option><option value="gitarth-gupta">Gitarth Gupta</option><option value="ashutosh-pandya">Ashutosh Pandya</option><option value="vasanth-rajagopalan">Vasanth Rajagopalan</option></optgroup><optgroup label="Batting"><option value="kavin-neeraj-chaddha">Kavin Neeraj Chaddha</option><option value="vansh-gemini">Vansh Gemini</option><option value="dhruv-pise" selected>Dhruv Shrikant Pise</option></optgroup></select></label>
+  </div>
+  <div class="eyebrow" id="eyebrow"></div>
+  <h1 id="name"></h1>
+  <div class="meta" id="meta"></div>
+</div></header>
+
+<main class="wrap">
+  <div class="tiles" id="tiles"></div>
+
+  <section>
+    <h2>Strengths and weaknesses</h2>
+    <p class="sub" id="verdict-sub"></p>
+    <div class="verdict">
+      <div class="vcol s"><h3>Strengths</h3><ul id="strengths"></ul></div>
+      <div class="vcol w"><h3>Areas to work on</h3><ul id="weaknesses"></ul></div>
+    </div>
+  </section>
+
+  <section>
+    <h2 id="inns-h"></h2>
+    <p class="sub">Each innings, newest first. "Share" is his part of the team's total.</p>
+    <div class="spells" id="inns"></div>
+  </section>
+
+  <section>
+    <h2>How each innings built</h2>
+    <p class="sub">Runs against balls faced. A steeper line means faster scoring; the dot at the end of each line is where he was out.</p>
+    <div class="card"><div class="chart worm" id="c-worm"></div><div class="legend" id="lg-worm"></div></div>
+  </section>
+
+  <section>
+    <h2>Patterns</h2>
+    <p class="sub">How his scoring changes through an innings and within an over.</p>
+    <div class="grid2">
+      <div class="card"><h3>Strike rate by stage of innings</h3><p class="sub">Grouped by how many balls he had already faced. Dot % is shown under each bar.</p><div class="chart" id="c-stage"></div></div>
+      <div class="card"><h3>Strike rate by ball of the over</h3><p class="sub">All innings together. Dot % is shown under each ball.</p><div class="chart" id="c-ball"></div></div>
+      <div class="card"><h3>What each ball produced</h3><p class="sub" id="dist-sub"></p><div class="chart" id="c-dist"></div></div>
+      <div class="card"><h3>What came next</h3><p class="sub">The ball after a dot, after two dots in a row, and after a boundary.</p><div class="chart" id="c-next"></div></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Situational splits</h2>
+    <p class="sub">Batters with 40+ balls in the tournament score at a strike rate of <b id="pool-sr"></b> with <b id="pool-dot"></b> dot balls.</p>
+    <div class="card tablebox"><table class="splits" id="splits"></table></div>
+  </section>
+
+  <section>
+    <h2>Dismissals</h2>
+    <p class="sub">How he got out, and the six balls before each dismissal.</p>
+    <div class="wkts" id="outs"></div>
+  </section>
+
+  <section>
+    <h2>Bowler by bowler</h2>
+    <p class="sub">Every bowler he faced. Sorted by balls faced.</p>
+    <div class="card tablebox"><table class="splits" id="matchups"></table></div>
+  </section>
+
+  <section>
+    <h2>Every ball</h2>
+    <p class="sub">Hover over or tap a ball for the bowler, the score and the commentary.</p>
+    <div class="legend" style="margin-bottom:14px">
+      <span><span class="chip sm dot">&middot;</span>Dot</span><span><span class="chip sm">1</span>Runs</span>
+      <span><span class="chip sm four">4</span>Four</span><span><span class="chip sm six">6</span>Six</span><span><span class="chip sm w">W</span>Out</span>
+    </div>
+    <div class="overs" id="log"></div>
+  </section>
+</main>
+
+<footer class="wrap" id="foot"></footer>
+<div id="tip" hidden></div>
+
+<script>
+const D = {"totals": {"innings": 2, "not_outs": 0, "runs": 74, "balls": 36, "outs": 2, "avg": 37.0, "sr": 205.6, "fours": 10, "sixes": 4, "dots": 12, "dot_pct": 33.3, "bnd_pct": 38.9, "balls_per_bnd": 2.6, "bnd_run_share": 86.5, "rotation_pct": 27.8, "hs": 60, "fifties": 1, "longest_dot_streak": 3}, "innings": [{"match": "20004991", "date": "Nov 14, 2026, 2:03 PM", "sort": "2026-11-14T14:03:00", "short": "14 Nov", "result": "Sub Saharan Africa won by 5 Wickets", "inning": "3", "opponent": "Sub Saharan Africa", "runs": 14, "balls": 10, "fours": 3, "sixes": 0, "bat_order": 1, "out": "catch", "not_out": false, "bowler_name": "Viraj Manocha", "fielder_name": "Mahir Singh", "entry": {"over": 1, "ball": 1, "score": 0, "wkts": 0}, "team_total": "195/10", "share": 7.2, "partner_runs": 6, "target": null, "out_over": "3.1", "check": {"runs": 14, "balls": 10}, "worm": [0, 1, 1, 1, 1, 5, 9, 13, 13, 14, 14], "context": "Opened the innings and was out in over 3.1, with 7.2% of the team's 195/10. Sub Saharan Africa won by 5 Wickets."}, {"match": "20004873", "date": "Nov 22, 2026, 2:22 PM", "sort": "2026-11-22T14:22:00", "short": "22 Nov", "result": "Europe won by 64 runs", "inning": "2", "opponent": "Europe", "runs": 60, "balls": 26, "fours": 7, "sixes": 4, "bat_order": 1, "out": "catch", "not_out": false, "bowler_name": "Shiv Ratna Shreyas", "fielder_name": "Rohan", "entry": {"over": 1, "ball": 1, "score": 0, "wkts": 0}, "team_total": "145/7", "share": 41.4, "partner_runs": 9, "target": null, "out_over": "7.3", "check": {"runs": 60, "balls": 26}, "worm": [0, 4, 4, 5, 5, 6, 6, 10, 11, 11, 15, 16, 20, 20, 21, 25, 31, 35, 36, 42, 48, 48, 52, 58, 59, 60, 60], "context": "Opened the innings and was out in over 7.3, with 41.4% of the team's 145/7. Europe won by 64 runs."}], "distribution": {"Dot": 10, "1": 10, "2": 0, "3": 0, "4": 10, "6": 4, "Out": 2}, "by_stage": [{"balls": 20, "runs": 29, "dots": 9, "wkts": 1, "fours": 6, "sixes": 0, "ones": 5, "key": "Balls 1-10", "econ": 8.7, "sr": 145.0, "dot_pct": 45.0, "bnd_pct": 30.0}, {"balls": 10, "runs": 33, "dots": 1, "wkts": 0, "fours": 3, "sixes": 3, "ones": 3, "key": "Balls 11-20", "econ": 19.8, "sr": 330.0, "dot_pct": 10.0, "bnd_pct": 60.0}, {"balls": 6, "runs": 12, "dots": 2, "wkts": 1, "fours": 1, "sixes": 1, "ones": 2, "key": "Balls 21-30", "econ": 12.0, "sr": 200.0, "dot_pct": 33.3, "bnd_pct": 33.3}], "by_phase": [{"balls": 34, "runs": 73, "dots": 11, "wkts": 1, "fours": 10, "sixes": 4, "ones": 9, "key": "Powerplay (1-6)", "econ": 12.88, "sr": 214.7, "dot_pct": 32.4, "bnd_pct": 41.2}, {"balls": 2, "runs": 1, "dots": 1, "wkts": 1, "fours": 0, "sixes": 0, "ones": 1, "key": "Middle (7-15)", "econ": 3.0, "sr": 50.0, "dot_pct": 50.0, "bnd_pct": 0.0}], "by_ball": [{"balls": 7, "runs": 16, "dots": 2, "wkts": 1, "fours": 2, "sixes": 1, "ones": 2, "key": 1, "econ": 13.71, "sr": 228.6, "dot_pct": 28.6, "bnd_pct": 42.9}, {"balls": 4, "runs": 16, "dots": 1, "wkts": 0, "fours": 1, "sixes": 2, "ones": 0, "key": 2, "econ": 24.0, "sr": 400.0, "dot_pct": 25.0, "bnd_pct": 75.0}, {"balls": 7, "runs": 10, "dots": 3, "wkts": 1, "fours": 2, "sixes": 0, "ones": 2, "key": 3, "econ": 8.57, "sr": 142.9, "dot_pct": 42.9, "bnd_pct": 28.6}, {"balls": 6, "runs": 14, "dots": 1, "wkts": 0, "fours": 3, "sixes": 0, "ones": 2, "key": 4, "econ": 14.0, "sr": 233.3, "dot_pct": 16.7, "bnd_pct": 50.0}, {"balls": 6, "runs": 6, "dots": 5, "wkts": 0, "fours": 0, "sixes": 1, "ones": 0, "key": 5, "econ": 6.0, "sr": 100.0, "dot_pct": 83.3, "bnd_pct": 16.7}, {"balls": 6, "runs": 12, "dots": 0, "wkts": 0, "fours": 2, "sixes": 0, "ones": 4, "key": 6, "econ": 12.0, "sr": 200.0, "dot_pct": 0.0, "bnd_pct": 33.3}], "by_gender": [], "by_type": [], "type_coverage": 55.6, "after": {"dot": {"Dot": 2, "Boundary": 4, "Runs": 4}, "two_dots": {"Dot": 1, "Boundary": 1}, "boundary": {"Boundary": 6, "Dot": 4, "Runs": 4}}, "dismissals": [{"match": "20004991", "inning": "3", "over": 3, "ball": 1, "out_type": "catch", "bowler_name": "Viraj Manocha", "bowler_type": null, "fielder_name": "Mahir Singh", "faced_before": 9, "runs_before": 14, "score_before": 25, "wkts_before": 0, "commentary": "The batter is gone! That breakthrough could shape the game. Sharp execution by ttqassavirajma17 and a reward for AUSTRALASIA.", "short": "14 Nov", "last6": [0, 4, 4, 4, 0, 1]}, {"match": "20004873", "inning": "2", "over": 7, "ball": 3, "out_type": "catch", "bowler_name": "Shiv Ratna Shreyas", "bowler_type": "Spin", "fielder_name": "Rohan", "faced_before": 25, "runs_before": 60, "score_before": 74, "wkts_before": 2, "commentary": "Out. this was the wicket they badly needed. they are not giving up their hopes.", "short": "22 Nov", "last6": [6, 0, 4, 6, 1, 1]}], "matchups": [{"balls": 6, "runs": 23, "dots": 1, "wkts": 0, "fours": 1, "sixes": 3, "ones": 1, "key": "Rohan", "econ": 23.0, "sr": 383.3, "dot_pct": 16.7, "bnd_pct": 66.7}, {"balls": 6, "runs": 5, "dots": 4, "wkts": 1, "fours": 1, "sixes": 0, "ones": 1, "key": "Viraj Manocha", "econ": 5.0, "sr": 83.3, "dot_pct": 66.7, "bnd_pct": 16.7}, {"balls": 5, "runs": 16, "dots": 0, "wkts": 0, "fours": 2, "sixes": 1, "ones": 2, "key": "Josh Parsons", "econ": 19.2, "sr": 320.0, "dot_pct": 0.0, "bnd_pct": 60.0}, {"balls": 5, "runs": 9, "dots": 2, "wkts": 0, "fours": 2, "sixes": 0, "ones": 1, "key": "Sagar Mishra", "econ": 10.8, "sr": 180.0, "dot_pct": 40.0, "bnd_pct": 40.0}, {"balls": 5, "runs": 6, "dots": 2, "wkts": 0, "fours": 1, "sixes": 0, "ones": 2, "key": "Md Faisal Imam Ansari", "econ": 7.2, "sr": 120.0, "dot_pct": 40.0, "bnd_pct": 20.0}, {"balls": 4, "runs": 9, "dots": 1, "wkts": 0, "fours": 2, "sixes": 0, "ones": 1, "key": "Siddharth", "econ": 13.5, "sr": 225.0, "dot_pct": 25.0, "bnd_pct": 50.0}, {"balls": 3, "runs": 5, "dots": 1, "wkts": 0, "fours": 1, "sixes": 0, "ones": 1, "key": "Josh Dowling", "econ": 10.0, "sr": 166.7, "dot_pct": 33.3, "bnd_pct": 33.3}, {"balls": 2, "runs": 1, "dots": 1, "wkts": 1, "fours": 0, "sixes": 0, "ones": 1, "key": "Shiv Ratna Shreyas", "econ": 3.0, "sr": 50.0, "dot_pct": 50.0, "bnd_pct": 0.0}], "comparison": {"pool": 36, "sr_rank": [null, 36], "dot_rank": [null, 36], "bnd_rank": [null, 36], "runs_rank": [17, 95], "pool_sr": 114.8, "pool_dot_pct": 42.3, "pool_bnd_pct": 15.4}, "me_pool": null, "deliveries": [{"match": "20004991", "inning": "3", "over": 1, "ball": 1, "noball": false, "runs": 1, "wicket": false, "out_type": "", "bowler": "ttqassavirajma17", "bowler_name": "Viraj Manocha", "bowler_gender": "", "bowler_type": null, "fielder_name": "", "faced_before": 0, "runs_before": 0, "score_before": 0, "wkts_before": 0, "target": null, "need": null, "commentary": "1 run to ttqaausdhruvsh06 on first ball of the innings. ttqaausdhruvsh06 looks positive and calm."}, {"match": "20004991", "inning": "3", "over": 1, "ball": 3, "noball": false, "runs": 0, "wicket": false, "out_type": "", "bowler": "ttqassavirajma17", "bowler_name": "Viraj Manocha", "bowler_gender": "", "bowler_type": null, "fielder_name": "", "faced_before": 1, "runs_before": 1, "score_before": 2, "wkts_before": 0, "target": null, "need": null, "commentary": "That delivery goes unrewarded with no run added. A good dot ball by ttqassavirajma17."}, {"match": "20004991", "inning": "3", "over": 1, "ball": 4, "noball": false, "runs": 0, "wicket": false, "out_type": "", "bowler": "ttqassavirajma17", "bowler_name": "Viraj Manocha", "bowler_gender": "", "bowler_type": null, "fielder_name": "", "faced_before": 2, "runs_before": 1, "score_before": 2, "wkts_before": 0, "target": null, "need": null, "commentary": "A dot ball by ttqassavirajma17! No movement on the scoreboard."}, {"match": "20004991", "inning": "3", "over": 1, "ball": 5, "noball": false, "runs": 0, "wicket": false, "out_type": "", "bowler": "ttqassavirajma17", "bowler_name": "Viraj Manocha", "bowler_gender": "", "bowler_type": null, "fielder_name": "", "faced_before": 3, "runs_before": 1, "score_before": 2, "wkts_before": 0, "target": null, "need": null, "commentary": "Silence from the bat—no run taken. ttqassavirajma17 holds firm with a calm and composed delivery."}, {"match": "20004991", "inning": "3", "over": 1, "ball": 6, "noball": false, "runs": 4, "wicket": false, "out_type": "", "bowler": "ttqassavirajma17", "bowler_name": "Viraj Manocha", "bowler_gender": "", "bowler_type": null, "fielder_name": "", "faced_before": 4, "runs_before": 1, "score_before": 2, "wkts_before": 0, "target": null, "need": null, "commentary": "Beautifully placed by ttqaausdhruvsh06! The ball races away for four—cricket at its elegant best without the need for power."}, {"match": "20004991", "inning": "3", "over": 2, "ball": 3, "noball": false, "runs": 4, "wicket": false, "out_type": "", "bowler": "ttqassasiddhar15", "bowler_name": "Siddharth", "bowler_gender": "", "bowler_type": null, "fielder_name": "", "faced_before": 5, "runs_before": 5, "score_before": 16, "wkts_before": 0, "target": null, "need": null, "commentary": "Four runs added with grace—no fuss, just class written all over that delivery. Well played by ttqaausdhruvsh06."}, {"match": "20004991", "inning": "3", "over": 2, "ball": 4, "noball": false, "runs": 4, "wicket": false, "out_type": "", "bowler": "ttqassasiddhar15", "bowler_name": "Siddharth", "bowler_gender": "", "bowler_type": null, "fielder_name": "", "faced_before": 6, "runs_before": 9, "score_before": 20, "wkts_before": 0, "target": null, "need": null, "commentary": "Beautifully placed by ttqaausdhruvsh06! The ball races away for four—cricket at its elegant best without the need for power."}, {"match": "20004991", "inning": "3", "over": 2, "ball": 5, "noball": false, "runs": 0, "wicket": false, "out_type": "", "bowler": "ttqassasiddhar15", "bowler_name": "Siddharth", "bowler_gender": "", "bowler_type": null, "fielder_name": "", "faced_before": 7, "runs_before": 13, "score_before": 24, "wkts_before": 0, "target": null, "need": null, "commentary": "That delivery goes unrewarded with no run added. A good dot ball by ttqassasiddhar15."}, {"match": "20004991", "inning": "3", "over": 2, "ball": 6, "noball": false, "runs": 1, "wicket": false, "out_type": "", "bowler": "ttqassasiddhar15", "bowler_name": "Siddharth", "bowler_gender": "", "bowler_type": null, "fielder_name": "", "faced_before": 8, "runs_before": 13, "score_before": 24, "wkts_before": 0, "target": null, "need": null, "commentary": "A quiet single taken. Nothing extravagant."}, {"match": "20004991", "inning": "3", "over": 3, "ball": 1, "noball": false, "runs": 0, "wicket": true, "out_type": "catch", "bowler": "ttqassavirajma17", "bowler_name": "Viraj Manocha", "bowler_gender": "", "bowler_type": null, "fielder_name": "Mahir Singh", "faced_before": 9, "runs_before": 14, "score_before": 25, "wkts_before": 0, "target": null, "need": null, "commentary": "The batter is gone! That breakthrough could shape the game. Sharp execution by ttqassavirajma17 and a reward for AUSTRALASIA."}, {"match": "20004873", "inning": "2", "over": 1, "ball": 1, "noball": false, "runs": 4, "wicket": false, "out_type": "", "bowler": "ttqaeurmdfaisa10", "bowler_name": "Md Faisal Imam Ansari", "bowler_gender": "male", "bowler_type": "Pace", "fielder_name": "", "faced_before": 0, "runs_before": 0, "score_before": 0, "wkts_before": 0, "target": null, "need": null, "commentary": "4 runs on first delivery. Poor bowling. Looks like ttqaausdhruvsh06 has come with a plan, may not allow ttqaeurmdfaisa10 to settle down in the innings."}, {"match": "20004873", "inning": "2", "over": 1, "ball": 2, "noball": false, "runs": 0, "wicket": false, "out_type": "", "bowler": "ttqaeurmdfaisa10", "bowler_name": "Md Faisal Imam Ansari", "bowler_gender": "male", "bowler_type": "Pace", "fielder_name": "", "faced_before": 1, "runs_before": 4, "score_before": 4, "wkts_before": 0, "target": null, "need": null, "commentary": "That delivery goes unrewarded with no run added. A good dot ball by ttqaeurmdfaisa10."}, {"match": "20004873", "inning": "2", "over": 1, "ball": 3, "noball": false, "runs": 1, "wicket": false, "out_type": "", "bowler": "ttqaeurmdfaisa10", "bowler_name": "Md Faisal Imam Ansari", "bowler_gender": "male", "bowler_type": "Pace", "fielder_name": "", "faced_before": 2, "runs_before": 4, "score_before": 4, "wkts_before": 0, "target": null, "need": null, "commentary": "Just one run added here. A small nudge on the scoreboard, but every ball keeps shaping the bigger picture."}, {"match": "20004873", "inning": "2", "over": 1, "ball": 5, "noball": false, "runs": 0, "wicket": false, "out_type": "", "bowler": "ttqaeurmdfaisa10", "bowler_name": "Md Faisal Imam Ansari", "bowler_gender": "male", "bowler_type": "Pace", "fielder_name": "", "faced_before": 3, "runs_before": 5, "score_before": 7, "wkts_before": 0, "target": null, "need": null, "commentary": "A dot ball by ttqaeurmdfaisa10! No movement on the scoreboard."}, {"match": "20004873", "inning": "2", "over": 1, "ball": 6, "noball": false, "runs": 1, "wicket": false, "out_type": "", "bowler": "ttqaeurmdfaisa10", "bowler_name": "Md Faisal Imam Ansari", "bowler_gender": "male", "bowler_type": "Pace", "fielder_name": "", "faced_before": 4, "runs_before": 5, "score_before": 7, "wkts_before": 0, "target": null, "need": null, "commentary": "One more tick on the total—slow and steady progression."}, {"match": "20004873", "inning": "2", "over": 2, "ball": 1, "noball": false, "runs": 0, "wicket": false, "out_type": "", "bowler": "ttqaeursagarmi15", "bowler_name": "Sagar Mishra", "bowler_gender": "male", "bowler_type": "Pace", "fielder_name": "", "faced_before": 5, "runs_before": 6, "score_before": 8, "wkts_before": 0, "target": null, "need": null, "commentary": "Silence from the bat—no run taken. ttqaeursagarmi15 holds firm with a calm and composed delivery."}, {"match": "20004873", "inning": "2", "over": 2, "ball": 2, "noball": false, "runs": 4, "wicket": false, "out_type": "", "bowler": "ttqaeursagarmi15", "bowler_name": "Sagar Mishra", "bowler_gender": "male", "bowler_type": "Pace", "fielder_name": "", "faced_before": 6, "runs_before": 6, "score_before": 8, "wkts_before": 0, "target": null, "need": null, "commentary": "Beautifully placed by ttqaausdhruvsh06! The ball races away for four—cricket at its elegant best without the need for power."}, {"match": "20004873", "inning": "2", "over": 2, "ball": 3, "noball": false, "runs": 1, "wicket": false, "out_type": "", "bowler": "ttqaeursagarmi15", "bowler_name": "Sagar Mishra", "bowler_gender": "male", "bowler_type": "Pace", "fielder_name": "", "faced_before": 7, "runs_before": 10, "score_before": 12, "wkts_before": 0, "target": null, "need": null, "commentary": "Just one run added here. A small nudge on the scoreboard, but every ball keeps shaping the bigger picture."}, {"match": "20004873", "inning": "2", "over": 2, "ball": 5, "noball": false, "runs": 0, "wicket": false, "out_type": "", "bowler": "ttqaeursagarmi15", "bowler_name": "Sagar Mishra", "bowler_gender": "male", "bowler_type": "Pace", "fielder_name": "", "faced_before": 8, "runs_before": 11, "score_before": 13, "wkts_before": 1, "target": null, "need": null, "commentary": "That delivery goes unrewarded with no run added. A good dot ball by ttqaeursagarmi15."}, {"match": "20004873", "inning": "2", "over": 2, "ball": 6, "noball": false, "runs": 4, "wicket": false, "out_type": "", "bowler": "ttqaeursagarmi15", "bowler_name": "Sagar Mishra", "bowler_gender": "male", "bowler_type": "Pace", "fielder_name": "", "faced_before": 9, "runs_before": 11, "score_before": 15, "wkts_before": 1, "target": null, "need": null, "commentary": "A sweetly timed shot brings four runs—ttqaausdhruvsh06's perfect placement and pure timing on display."}, {"match": "20004873", "inning": "2", "over": 3, "ball": 4, "noball": false, "runs": 1, "wicket": false, "out_type": "", "bowler": "ttqaeurjoshpar07", "bowler_name": "Josh Parsons", "bowler_gender": "male", "bowler_type": "Pace", "fielder_name": "", "faced_before": 10, "runs_before": 15, "score_before": 20, "wkts_before": 2, "target": null, "need": null, "commentary": "One more tick on the total—slow and steady progression."}, {"match": "20004873", "inning": "2", "over": 4, "ball": 4, "noball": false, "runs": 4, "wicket": false, "out_type": "", "bowler": "ttqaeurjoshdow06", "bowler_name": "Josh Dowling", "bowler_gender": "male", "bowler_type": "Pace", "fielder_name": "", "faced_before": 11, "runs_before": 16, "score_before": 25, "wkts_before": 2, "target": null, "need": null, "commentary": "Smashed through the gap! No chance for the fielder there. That boundary will surely boost the confidence of ttqaausdhruvsh06."}, {"match": "20004873", "inning": "2", "over": 4, "ball": 5, "noball": false, "runs": 0, "wicket": false, "out_type": "", "bowler": "ttqaeurjoshdow06", "bowler_name": "Josh Dowling", "bowler_gender": "male", "bowler_type": "Pace", "fielder_name": "", "faced_before": 12, "runs_before": 20, "score_before": 29, "wkts_before": 2, "target": null, "need": null, "commentary": "Silence from the bat—no run taken. ttqaeurjoshdow06 holds firm with a calm and composed delivery."}, {"match": "20004873", "inning": "2", "over": 4, "ball": 6, "noball": false, "runs": 1, "wicket": false, "out_type": "", "bowler": "ttqaeurjoshdow06", "bowler_name": "Josh Dowling", "bowler_gender": "male", "bowler_type": "Pace", "fielder_name": "", "faced_before": 13, "runs_before": 20, "score_before": 29, "wkts_before": 2, "target": null, "need": null, "commentary": "One more tick on the total—slow and steady progression."}, {"match": "20004873", "inning": "2", "over": 5, "ball": 1, "noball": false, "runs": 4, "wicket": false, "out_type": "", "bowler": "ttqaeurjoshpar07", "bowler_name": "Josh Parsons", "bowler_gender": "male", "bowler_type": "Pace", "fielder_name": "", "faced_before": 14, "runs_before": 21, "score_before": 30, "wkts_before": 2, "target": null, "need": null, "commentary": "A clean strike from ttqaausdhruvsh06, threaded perfectly through the field. That’s a boundary."}, {"match": "20004873", "inning": "2", "over": 5, "ball": 2, "noball": false, "runs": 6, "wicket": false, "out_type": "", "bowler": "ttqaeurjoshpar07", "bowler_name": "Josh Parsons", "bowler_gender": "male", "bowler_type": "Pace", "fielder_name": "", "faced_before": 15, "runs_before": 25, "score_before": 34, "wkts_before": 2, "target": null, "need": null, "commentary": "Maximum, Six. That was a beautiful six by ttqaausdhruvsh06. the game is looking perfectly balanced at the moment."}, {"match": "20004873", "inning": "2", "over": 5, "ball": 3, "noball": false, "runs": 4, "wicket": false, "out_type": "", "bowler": "ttqaeurjoshpar07", "bowler_name": "Josh Parsons", "bowler_gender": "male", "bowler_type": "Pace", "fielder_name": "", "faced_before": 16, "runs_before": 31, "score_before": 40, "wkts_before": 2, "target": null, "need": null, "commentary": "Cracking shot for 4 runs by ttqaausdhruvsh06!"}, {"match": "20004873", "inning": "2", "over": 5, "ball": 4, "noball": false, "runs": 1, "wicket": false, "out_type": "", "bowler": "ttqaeurjoshpar07", "bowler_name": "Josh Parsons", "bowler_gender": "male", "bowler_type": "Pace", "fielder_name": "", "faced_before": 17, "runs_before": 35, "score_before": 44, "wkts_before": 2, "target": null, "need": null, "commentary": "Just one run added here. A small nudge on the scoreboard, but every ball keeps shaping the bigger picture."}, {"match": "20004873", "inning": "2", "over": 6, "ball": 1, "noball": false, "runs": 6, "wicket": false, "out_type": "", "bowler": "ttqaeurrohan14", "bowler_name": "Rohan", "bowler_gender": "male", "bowler_type": null, "fielder_name": "", "faced_before": 18, "runs_before": 36, "score_before": 49, "wkts_before": 2, "target": null, "need": null, "commentary": "Maximum! That is a huge six by ttqaausdhruvsh06. What a beautiful shot!"}, {"match": "20004873", "inning": "2", "over": 6, "ball": 2, "noball": false, "runs": 6, "wicket": false, "out_type": "", "bowler": "ttqaeurrohan14", "bowler_name": "Rohan", "bowler_gender": "male", "bowler_type": null, "fielder_name": "", "faced_before": 19, "runs_before": 42, "score_before": 55, "wkts_before": 2, "target": null, "need": null, "commentary": "Maximum! An outstanding six by ttqaausdhruvsh06."}, {"match": "20004873", "inning": "2", "over": 6, "ball": 3, "noball": false, "runs": 0, "wicket": false, "out_type": "", "bowler": "ttqaeurrohan14", "bowler_name": "Rohan", "bowler_gender": "male", "bowler_type": null, "fielder_name": "", "faced_before": 20, "runs_before": 48, "score_before": 61, "wkts_before": 2, "target": null, "need": null, "commentary": "A dot ball by ttqaeurrohan14! No movement on the scoreboard."}, {"match": "20004873", "inning": "2", "over": 6, "ball": 4, "noball": false, "runs": 4, "wicket": false, "out_type": "", "bowler": "ttqaeurrohan14", "bowler_name": "Rohan", "bowler_gender": "male", "bowler_type": null, "fielder_name": "", "faced_before": 21, "runs_before": 48, "score_before": 61, "wkts_before": 2, "target": null, "need": null, "commentary": "Smashed for 4. This is some real hitting and AUSTRALASIA have their noses in front."}, {"match": "20004873", "inning": "2", "over": 6, "ball": 5, "noball": false, "runs": 6, "wicket": false, "out_type": "", "bowler": "ttqaeurrohan14", "bowler_name": "Rohan", "bowler_gender": "male", "bowler_type": null, "fielder_name": "", "faced_before": 22, "runs_before": 52, "score_before": 65, "wkts_before": 2, "target": null, "need": null, "commentary": "Maximum, Smashed for 6. This is some real hitting and AUSTRALASIA have their noses in front."}, {"match": "20004873", "inning": "2", "over": 6, "ball": 6, "noball": false, "runs": 1, "wicket": false, "out_type": "", "bowler": "ttqaeurrohan14", "bowler_name": "Rohan", "bowler_gender": "male", "bowler_type": null, "fielder_name": "", "faced_before": 23, "runs_before": 58, "score_before": 71, "wkts_before": 2, "target": null, "need": null, "commentary": "A quiet single taken. Nothing extravagant."}, {"match": "20004873", "inning": "2", "over": 7, "ball": 1, "noball": false, "runs": 1, "wicket": false, "out_type": "", "bowler": "ttqaeurshivrat16", "bowler_name": "Shiv Ratna Shreyas", "bowler_gender": "male", "bowler_type": "Spin", "fielder_name": "", "faced_before": 24, "runs_before": 59, "score_before": 72, "wkts_before": 2, "target": null, "need": null, "commentary": "One more tick on the total—slow and steady progression."}, {"match": "20004873", "inning": "2", "over": 7, "ball": 3, "noball": false, "runs": 0, "wicket": true, "out_type": "catch", "bowler": "ttqaeurshivrat16", "bowler_name": "Shiv Ratna Shreyas", "bowler_gender": "male", "bowler_type": "Spin", "fielder_name": "Rohan", "faced_before": 25, "runs_before": 60, "score_before": 74, "wkts_before": 2, "target": null, "need": null, "commentary": "Out. this was the wicket they badly needed. they are not giving up their hopes."}], "player": {"name": "Dhruv Shrikant Pise", "team": "Australasia", "username": "ttqaausdhruvsh06", "role": "batting", "batting_style": "", "bowling_style": ""}, "splits": [{"title": "Stage of his innings", "rows": [{"balls": 20, "runs": 29, "dots": 9, "wkts": 1, "fours": 6, "sixes": 0, "ones": 5, "key": "Balls 1-10", "econ": 8.7, "sr": 145.0, "dot_pct": 45.0, "bnd_pct": 30.0}, {"balls": 10, "runs": 33, "dots": 1, "wkts": 0, "fours": 3, "sixes": 3, "ones": 3, "key": "Balls 11-20", "econ": 19.8, "sr": 330.0, "dot_pct": 10.0, "bnd_pct": 60.0}, {"balls": 6, "runs": 12, "dots": 2, "wkts": 1, "fours": 1, "sixes": 1, "ones": 2, "key": "Balls 21-30", "econ": 12.0, "sr": 200.0, "dot_pct": 33.3, "bnd_pct": 33.3}]}, {"title": "Phase of the team innings", "rows": [{"balls": 34, "runs": 73, "dots": 11, "wkts": 1, "fours": 10, "sixes": 4, "ones": 9, "key": "Powerplay (1-6)", "econ": 12.88, "sr": 214.7, "dot_pct": 32.4, "bnd_pct": 41.2}, {"balls": 2, "runs": 1, "dots": 1, "wkts": 1, "fours": 0, "sixes": 0, "ones": 1, "key": "Middle (7-15)", "econ": 3.0, "sr": 50.0, "dot_pct": 50.0, "bnd_pct": 0.0}]}, {"title": "Match situation", "rows": [{"key": "Setting a total", "balls": 36, "runs": 74, "wkts": 2, "dots": 12, "fours": 10, "sixes": 4, "econ": 12.33, "sr": 205.6, "dot_pct": 33.3}]}], "insights": {"strengths": ["<b>Scores quickly.<\/b> Strike rate 205.6 (tournament average 114.8).", "<b>Finds the boundary.<\/b> A boundary every 2.6 balls (10 fours, 4 sixes); 39% of his balls go to the rope against 15.4% for the tournament.", "<b>Keeps the scoreboard moving.<\/b> Only 33.3% dot balls (tournament average 42.3%).", "<b>Has made a big score.<\/b> 60 off 26 v Europe (22 Nov).", "<b>Took on.<\/b> Rohan (23 off 6)."], "weaknesses": ["<b>Relies on boundaries.<\/b> 86.5% of his runs came in fours and sixes; he turned only 27.8% of balls into singles or twos.", "<b>Takes time to get going.<\/b> Strike rate 145.0 in his first 10 balls, against 205.6 overall (still above the tournament average of 114.8).", "<b>Out in the air.<\/b> Both dismissals were catches."]}};
+document.getElementById("switch").addEventListener("change", e => { location.href = e.target.value + ".html"; });
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const SC = ["--s1", "--s2", "--s3", "--s4", "--s5"];
+const innKey = i => `${i.match}-${i.inning}`;
+const innColor = {}; D.innings.forEach((i, k) => innColor[innKey(i)] = SC[k % SC.length]);
+const HOW = (t, f) => ({ catch: `Caught ${f}`, caught: `Caught ${f}`, stumped: `Stumped ${f}`, bowled: "Bowled", lbw: "LBW", runOut: `Run out (${f})`, hitWicket: "Hit wicket", caughtAndBowled: "Caught and bowled" }[t] || t);
+const NUMW = ["zero","one","two","three","four","five","six","seven","eight","nine","ten"];
+
+// tooltip
+const tip = $("tip");
+function showTip(e, html, at) {
+  tip.innerHTML = html; tip.hidden = false;
+  const r = at || (e.currentTarget || e.target).getBoundingClientRect();
+  const w = tip.offsetWidth, h = tip.offsetHeight;
+  let x = r.left + r.width / 2 - w / 2, y = r.top - h - 8;
+  if (y < 8) y = r.bottom + 8;
+  tip.style.left = Math.max(8, Math.min(x, innerWidth - w - 8)) + "px"; tip.style.top = y + "px";
+}
+const hideTip = () => tip.hidden = true;
+addEventListener("scroll", hideTip, { passive: true });
+function bindTip(el, html) {
+  el.addEventListener("mouseenter", e => showTip(e, html)); el.addEventListener("mouseleave", hideTip);
+  el.addEventListener("focus", e => showTip(e, html)); el.addEventListener("blur", hideTip);
+  el.addEventListener("click", e => { e.stopPropagation(); tip.hidden ? showTip(e, html) : hideTip(); });
+}
+document.addEventListener("click", hideTip);
+
+// header
+const T = D.totals, C = D.comparison;
+$("eyebrow").textContent = [D.player.team, D.player.batting_style, "Batting analytics"].filter(Boolean).join(" · ");
+$("name").textContent = D.player.name;
+$("meta").textContent = `Ball-by-ball analysis of his ${NUMW[T.innings] || T.innings} innings in the Youth TestTwenty Championship 2026 (${D.innings.map(i => i.short).join(", ")}). ${T.runs} runs off ${T.balls} balls.`;
+$("verdict-sub").textContent = `What the ball-by-ball record says. Every point is worked out from the ${T.balls} balls he faced.` + (T.balls < 40 ? " That is a small sample, so treat these as early signs rather than settled patterns." : "");
+$("inns-h").textContent = `The ${NUMW[T.innings] || T.innings} innings`;
+$("dist-sub").textContent = `All ${T.balls} balls he faced.`;
+$("pool-sr").textContent = C.pool_sr; $("pool-dot").textContent = C.pool_dot_pct + "%";
+$("foot").textContent = `Source: ball-by-ball scorecards on test20.gullyball.com. Rankings compare the ${C.pool} batters who faced at least 40 balls in the tournament. The scorer did not record shot direction, line or length${D.by_type.length ? "" : `, and bowling type is recorded for only ${Math.round(D.type_coverage)}% of the balls he faced, so pace and spin aren't split`}.`;
+
+const tiles = [
+  ["Runs", T.runs, `${T.innings} innings · #${C.runs_rank[0]} in tournament`],
+  ["Average", T.avg ?? "-", `${T.outs} dismissals`],
+  ["Strike rate", T.sr, C.sr_rank[0] ? `#${C.sr_rank[0]} of ${C.sr_rank[1]} · avg ${C.pool_sr}` : `not ranked (under 40 balls) · avg ${C.pool_sr}`],
+  ["Dot balls", `${T.dot_pct}%`, C.dot_rank[0] ? `#${C.dot_rank[0]} of ${C.dot_rank[1]} (fewest first)` : `${T.dots} of ${T.balls} · avg ${C.pool_dot_pct}%`],
+  ["Balls per boundary", T.balls_per_bnd ?? "-", `${T.fours} four${T.fours === 1 ? "" : "s"}, ${T.sixes} six${T.sixes === 1 ? "" : "es"}`],
+  ["Highest score", T.hs, `${T.fifties} fift${T.fifties === 1 ? "y" : "ies"}`],
+];
+$("tiles").innerHTML = tiles.map(([k, v, c]) => `<div class="tile"><div class="k">${k}</div><div class="v">${v}</div><div class="c">${c}</div></div>`).join("");
+$("strengths").innerHTML = D.insights.strengths.map(s => `<li>${s}</li>`).join("");
+$("weaknesses").innerHTML = D.insights.weaknesses.map(s => `<li>${s}</li>`).join("");
+
+// innings cards
+{ const n = D.innings.length; $("inns").style.setProperty("--cols", n <= 3 ? n : n === 4 ? 2 : 3); }
+$("inns").innerHTML = D.innings.slice().reverse().map(i => {
+  const sr = i.balls ? (i.runs * 100 / i.balls).toFixed(1) : "0.0";
+  return `<div class="spell inncard" style="--sc: var(${innColor[innKey(i)]})">
+    <div class="when">${i.short} · v ${esc(i.opponent)} · innings ${i.inning}</div>
+    <div class="fig">${i.runs}${i.not_out ? "*" : ""} <small>(${i.balls} balls)</small></div>
+    <dl><dt>Strike rate</dt><dd>${sr}</dd><dt>Fours / sixes</dt><dd>${i.fours} / ${i.sixes}</dd>
+    <dt>Came in</dt><dd>${i.entry ? (i.entry.over === 1 && i.entry.ball === 1 ? "Opening" : `${i.entry.score}/${i.entry.wkts}, over ${i.entry.over}`) : "-"}</dd>
+    <dt>Out</dt><dd>${i.not_out ? "Not out" : `${esc(HOW(i.out, i.fielder_name))}${i.out !== "runOut" ? ` b ${esc(i.bowler_name)}` : ""}`}</dd>
+    <dt>Team total</dt><dd>${i.team_total}</dd><dt>Share</dt><dd>${i.share}%</dd></dl>
+    <div class="ctx">${i.context}</div></div>`;
+}).join("");
+
+// ---- SVG helpers
+const NS = "http://www.w3.org/2000/svg";
+function svg(w, h) { const s = document.createElementNS(NS, "svg"); s.setAttribute("viewBox", `0 0 ${w} ${h}`); s.setAttribute("role", "img"); return s; }
+function el(p, tag, a, txt) { const e = document.createElementNS(NS, tag); for (const k in a) e.setAttribute(k, a[k]); if (txt != null) e.textContent = txt; p.appendChild(e); return e; }
+function barPath(x, y, w, h, r = 4) { if (h <= 0) return ""; r = Math.min(r, w / 2, h); return `M${x},${y + h}V${y + r}Q${x},${y} ${x + r},${y}H${x + w - r}Q${x + w},${y} ${x + w},${y + r}V${y + h}Z`; }
+function hbarPath(x, y, w, h, r = 4) { if (w <= 0) return ""; r = Math.min(r, h / 2, w); return `M${x},${y}H${x + w - r}Q${x + w},${y} ${x + w},${y + r}V${y + h - r}Q${x + w},${y + h} ${x + w - r},${y + h}H${x}Z`; }
+const niceMax = (v, t) => Math.max(t, Math.ceil((v * 1.15) / t) * t);
+function vbars(host, items, opts) {
+  const W = opts.w || 520, H = opts.h || 220, m = { t: 26, r: 8, b: opts.bottom || 34, l: 34 };
+  const s = svg(W, H), iw = W - m.l - m.r, ih = H - m.t - m.b, max = opts.max, step = opts.tick;
+  for (let t = 0; t <= max + 1e-9; t += step) {
+    const y = m.t + ih - t / max * ih;
+    el(s, "line", { x1: m.l, x2: W - m.r, y1: y, y2: y, class: "grid" });
+    el(s, "text", { x: m.l - 6, y: y + 4, "text-anchor": "end" }, t);
+  }
+  const bw = iw / items.length, pad = Math.max(2, bw * .28);
+  items.forEach((d, i) => {
+    const x = m.l + i * bw + pad / 2, w = bw - pad, h = d.v / max * ih, y = m.t + ih - h;
+    const g = el(s, "g", {});
+    const hit = el(g, "rect", { x: m.l + i * bw, y: m.t, width: bw, height: ih, class: "hit", tabindex: 0 });
+    const b = el(g, "path", { d: barPath(x, y, w, h), class: "bar", style: "fill: var(--pitch)" });
+    el(g, "text", { x: x + w / 2, y: y - 6, "text-anchor": "middle", class: "val" }, d.label);
+    if (d.mark) el(g, "text", { x: x + w / 2, y: y - 20, "text-anchor": "middle", class: "val", style: "fill: var(--ball)" }, d.mark);
+    el(g, "text", { x: x + w / 2, y: m.t + ih + 15, "text-anchor": "middle" }, d.x);
+    if (d.x2) el(g, "text", { x: x + w / 2, y: m.t + ih + 29, "text-anchor": "middle", style: "fill: var(--faint)" }, d.x2);
+    hit.addEventListener("mouseenter", e => { b.classList.add("on"); showTip(e, d.tip); });
+    hit.addEventListener("mouseleave", () => { b.classList.remove("on"); hideTip(); });
+    hit.addEventListener("focus", e => showTip(e, d.tip)); hit.addEventListener("blur", hideTip);
+    hit.addEventListener("click", e => { e.stopPropagation(); showTip(e, d.tip); });
+  });
+  host.appendChild(s);
+}
+function hbars(host, items, left = 70) {
+  const W = 400, rowH = 30, H = items.length * rowH + 8, iw = W - left - 70;
+  const s = svg(W, H), max = Math.max(...items.map(d => d.v)) || 1;
+  items.forEach((d, i) => {
+    const y = 4 + i * rowH, w = d.v / max * iw, g = el(s, "g", {});
+    const hit = el(g, "rect", { x: 0, y, width: W, height: rowH, class: "hit", tabindex: 0 });
+    el(g, "text", { x: left - 8, y: y + 13, "text-anchor": "end", style: "fill: var(--fg)" }, d.k);
+    el(g, "path", { d: hbarPath(left, y, w, 18), class: "bar", style: "fill: var(--pitch)" });
+    el(g, "text", { x: left + w + 6, y: y + 13, class: "val" }, d.label);
+    hit.addEventListener("mouseenter", e => showTip(e, d.tip)); hit.addEventListener("mouseleave", hideTip);
+    hit.addEventListener("focus", e => showTip(e, d.tip)); hit.addEventListener("blur", hideTip);
+  });
+  host.appendChild(s);
+}
+
+// worm chart
+(function () {
+  const W = 760, H = 300, m = { t: 16, r: 90, b: 34, l: 38 };
+  const maxB = Math.max(...D.innings.map(i => i.worm.length - 1)), maxR = niceMax(Math.max(...D.innings.map(i => i.worm[i.worm.length - 1])), 10);
+  const xB = Math.ceil(maxB / 5) * 5, s = svg(W, H), iw = W - m.l - m.r, ih = H - m.t - m.b;
+  const X = b => m.l + b / xB * iw, Y = r => m.t + ih - r / maxR * ih;
+  for (let r = 0; r <= maxR; r += 10) { el(s, "line", { x1: m.l, x2: m.l + iw, y1: Y(r), y2: Y(r), class: "grid" }); el(s, "text", { x: m.l - 6, y: Y(r) + 4, "text-anchor": "end" }, r); }
+  for (let b = 0; b <= xB; b += 5) el(s, "text", { x: X(b), y: m.t + ih + 16, "text-anchor": "middle" }, b);
+  el(s, "text", { x: m.l + iw / 2, y: H - 2, "text-anchor": "middle" }, "Balls faced");
+  const xh = el(s, "line", { x1: 0, x2: 0, y1: m.t, y2: m.t + ih, class: "xh", visibility: "hidden" });
+  const ends = [];
+  D.innings.forEach(i => {
+    const c = `var(${innColor[innKey(i)]})`, w = i.worm;
+    el(s, "path", { class: "line", d: w.map((r, b) => `${b ? "L" : "M"}${X(b)},${Y(r)}`).join(""), style: `stroke: ${c}` });
+    const lx = X(w.length - 1), ly = Y(w[w.length - 1]);
+    el(s, "circle", { cx: lx, cy: ly, r: 5, style: `fill: ${c}; stroke: var(--surface); stroke-width: 2` });
+    ends.push({ y: ly, x: lx, t: `${i.short} ${i.runs}${i.not_out ? "*" : ""} (${i.balls})` });
+  });
+  ends.sort((a, b) => a.y - b.y);
+  for (let k = 1; k < ends.length; k++) if (ends[k].y - ends[k - 1].y < 14) ends[k].y = ends[k - 1].y + 14;
+  ends.forEach(e => el(s, "text", { x: e.x + 9, y: e.y + 4, style: "fill: var(--fg)" }, e.t));
+  const hit = el(s, "rect", { x: m.l, y: m.t, width: iw, height: ih, class: "hit" });
+  hit.addEventListener("mousemove", e => {
+    const pt = s.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY;
+    const loc = pt.matrixTransform(s.getScreenCTM().inverse());
+    const b = Math.max(0, Math.min(xB, Math.round((loc.x - m.l) / iw * xB)));
+    xh.setAttribute("x1", X(b)); xh.setAttribute("x2", X(b)); xh.setAttribute("visibility", "visible");
+    const lines = D.innings.map(i => b < i.worm.length ? `${i.short}: ${i.worm[b]} runs` : `${i.short}: out for ${i.runs}`).join("<br>");
+    showTip(e, `<b>After ${b} ball${b === 1 ? "" : "s"}</b>${lines}`, { left: e.clientX, top: e.clientY - 10, width: 0, bottom: e.clientY + 10 });
+  });
+  hit.addEventListener("mouseleave", () => { xh.setAttribute("visibility", "hidden"); hideTip(); });
+  $("c-worm").appendChild(s);
+  $("lg-worm").innerHTML = D.innings.map(i => `<span><i style="background: var(${innColor[innKey(i)]})"></i>${i.short} v ${esc(i.opponent)}</span>`).join("");
+})();
+
+// stage / ball charts
+const srMax = niceMax(Math.max(...D.by_stage.map(b => b.sr), ...D.by_ball.map(b => b.sr)), 40);
+vbars($("c-stage"), D.by_stage.map(b => ({ v: b.sr, label: Math.round(b.sr), mark: b.wkts ? "W".repeat(b.wkts) : null, x: b.key, x2: `${Math.round(b.dot_pct)}% dots`,
+  tip: `<b>${b.key}</b>${b.runs} runs off ${b.balls} balls (SR ${b.sr})<br>${b.fours} fours, ${b.sixes} sixes, ${b.dots} dots, out ${b.wkts} times` })), { w: 420, h: 220, max: srMax, tick: 40, bottom: 40 });
+vbars($("c-ball"), D.by_ball.map(b => ({ v: b.sr, label: Math.round(b.sr), mark: b.wkts ? "W".repeat(b.wkts) : null, x: `Ball ${b.key}`, x2: `${Math.round(b.dot_pct)}% dots`,
+  tip: `<b>Ball ${b.key} of the over</b>${b.runs} runs off ${b.balls} balls (SR ${b.sr})<br>${b.fours} fours, ${b.sixes} sixes, out ${b.wkts} times` })), { w: 420, h: 220, max: srMax, tick: 40, bottom: 40 });
+
+// distribution
+const dist = D.distribution;
+hbars($("c-dist"), [["Dot", "Dot"], ["Single", "1"], ["Two", "2"], ["Four", "4"], ["Six", "6"], ["Out", "Out"]].map(([k, key]) => ({
+  k, v: dist[key], label: `${dist[key]} · ${Math.round(dist[key] * 100 / T.balls)}%`, tip: `<b>${k}</b>${dist[key]} of ${T.balls} balls` })));
+
+// what came next
+const order = ["Dot", "Runs", "Boundary", "Out"], nm = { Dot: "dot", Runs: "single or two", Boundary: "boundary", Out: "dismissal" };
+[["After a dot", D.after.dot], ["After two dots", D.after.two_dots], ["After a boundary", D.after.boundary]].forEach(([title, obj]) => {
+  obj = obj || {};
+  const tot = order.reduce((a, k) => a + (obj[k] || 0), 0);
+  const h = document.createElement("div"); h.innerHTML = `<div class="note" style="margin:4px 0 2px;font-weight:600;color:var(--fg)">${title}</div>`;
+  $("c-next").appendChild(h);
+  hbars($("c-next"), order.map(k => ({ k: k === "Runs" ? "1s/2s" : k, v: obj[k] || 0, label: `${obj[k] || 0} of ${tot}`, tip: `<b>${title}</b>next ball was a ${nm[k]} ${obj[k] || 0} times out of ${tot}` })));
+});
+
+// splits
+const sp = D.splits, maxSR = Math.max(...sp.flatMap(g => g.rows.map(r => r.sr)));
+$("splits").innerHTML = `<thead><tr><th>Situation</th><th>Balls</th><th>Runs</th><th>Outs</th><th>Dot %</th><th>4s/6s</th><th style="min-width:170px">Strike rate</th></tr></thead><tbody>` +
+  sp.map(g => `<tr class="group"><td colspan="7">${g.title}</td></tr>` + g.rows.map(r =>
+    `<tr><td>${esc(r.key)}</td><td>${r.balls}</td><td>${r.runs}</td><td>${r.wkts}</td><td>${r.dot_pct}</td><td>${r.fours}/${r.sixes}</td>
+     <td>${r.sr.toFixed(1)}<span class="econbar" style="width:${Math.round(r.sr / maxSR * 100)}px"></span></td></tr>`).join("")).join("") + "</tbody>";
+
+// dismissals
+const chipFor = (r, out) => `<span class="chip sm ${out ? "w" : r === 6 ? "six" : r === 4 ? "four" : r === 0 ? "dot" : ""}">${out ? "W" : r === 0 ? "&middot;" : r}</span>`;
+$("outs").innerHTML = D.dismissals.map(w => `<div class="wk"><div class="who">${esc(HOW(w.out_type, w.fielder_name))}${w.out_type !== "runOut" ? ` b ${esc(w.bowler_name)}` : ""}</div>
+  <div class="how">${w.short} · over ${w.over}.${w.ball} · out for ${w.runs_before} off ${w.faced_before + 1} balls · score ${w.score_before}/${w.wkts_before}</div>
+  <div class="story"><span class="note">Last balls:</span>${w.last6.map(r => chipFor(r, false)).join("")}${chipFor(0, true)}</div></div>`).join("");
+
+// matchups
+$("matchups").innerHTML = `<thead><tr><th>Bowler</th><th>Balls</th><th>Runs</th><th>Dots</th><th>4s</th><th>6s</th><th>Out</th><th>Strike rate</th></tr></thead><tbody>` +
+  D.matchups.map(m => `<tr><td>${esc(m.key)}</td><td>${m.balls}</td><td>${m.runs}</td><td>${m.dots}</td><td>${m.fours}</td><td>${m.sixes}</td><td>${m.wkts ? "Yes" : ""}</td><td>${m.sr.toFixed(1)}</td></tr>`).join("") + "</tbody>";
+
+// ball log
+$("log").innerHTML = D.innings.slice().reverse().map(i => {
+  const dl = D.deliveries.filter(d => d.match === i.match && d.inning === i.inning);
+  const overs = [...new Set(dl.map(d => d.over))];
+  const rows = overs.map(o => {
+    const bs = dl.filter(d => d.over === o);
+    return `<div class="ovrow"><div class="lab">Over ${o}</div><div class="balls">${bs.map(d =>
+      `<button type="button" data-i="${D.deliveries.indexOf(d)}" class="chip ${d.wicket ? "w" : d.runs === 6 ? "six" : d.runs === 4 ? "four" : d.runs === 0 ? "dot" : ""}">${d.wicket ? "W" : d.runs === 0 ? "&middot;" : d.runs}</button>`).join("")}</div>
+      <div class="tot">${bs.reduce((a, d) => a + d.runs, 0)} off ${bs.length}</div></div>`;
+  }).join("");
+  return `<div><div class="spellhead"><i style="background: var(${innColor[innKey(i)]})"></i>${i.short} v ${esc(i.opponent)} · ${i.runs}${i.not_out ? "*" : ""} (${i.balls})</div><div class="overs" style="gap:8px">${rows}</div></div>`;
+}).join("");
+document.querySelectorAll("#log .chip").forEach(b => {
+  const d = D.deliveries[+b.dataset.i];
+  const res = d.wicket ? `OUT (${HOW(d.out_type, d.fielder_name).toLowerCase()})` : d.runs === 0 ? (d.noball ? "No-ball, no runs off the bat" : "Dot ball") : `${d.runs} run${d.runs > 1 ? "s" : ""}`;
+  const chase = d.need != null ? `<br>Team needed ${d.need}` : "";
+  bindTip(b, `<b>${d.over}.${d.ball} · ${esc(d.bowler_name)}</b>${res}<br>He was on ${d.runs_before} (${d.faced_before} balls) · score ${d.score_before}/${d.wkts_before}${chase}${d.commentary ? `<br><i>${esc(d.commentary)}</i>` : ""}`);
+});
+</script>
+
+</html>

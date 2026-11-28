@@ -33,6 +33,14 @@ def ordered(rows, order):
 PHASES = ["Powerplay (1-6)", "Middle (7-15)", "Death (16-20)"]
 
 
+HOWTXT = {"catch": "Caught", "caught": "Caught", "bowled": "Bowled", "lbw": "LBW", "stumped": "Stumped",
+          "runOut": "Run out", "hitWicket": "Hit wicket", "caughtAndBowled": "Caught and bowled"}
+
+
+def times(n):
+    return {1: "once", 2: "twice"}.get(n, f"{n} times")
+
+
 def plural(n, word, many=None):
     return f"{n} {word if n == 1 else (many or word + 's')}"
 
@@ -219,12 +227,12 @@ def batting(D):
     S, W = [], []
     bnd = T["fours"] + T["sixes"]
     if T["sr"] >= C["pool_sr"] + 5:
-        S.append(f"<b>Scores quickly.</b> Strike rate {T['sr']}, #{C['sr_rank'][0]} of {C['pool']} batters with 40+ balls (average {C['pool_sr']}).")
+        S.append(f"<b>Scores quickly.</b> Strike rate {T['sr']}" + (f", #{C['sr_rank'][0]} of {C['pool']} batters with 40+ balls" if C['sr_rank'][0] else "") + f" (tournament average {C['pool_sr']}).")
     elif T["sr"] <= C["pool_sr"] - 5:
         W.append(f"<b>Scoring rate.</b> Strike rate {T['sr']} against a tournament average of {C['pool_sr']}.")
     if T["bnd_pct"] >= C["pool_bnd_pct"] + 2.5:
         S.append(f"<b>Finds the boundary.</b> A boundary every {T['balls_per_bnd']} balls ({T['fours']} fours, {T['sixes']} sixes); "
-                 f"{round(T['bnd_pct'])}% of his balls go to the rope against {C['pool_bnd_pct']}% for the tournament (#{C['bnd_rank'][0]} of {C['pool']}).")
+                 f"{round(T['bnd_pct'])}% of his balls go to the rope against {C['pool_bnd_pct']}% for the tournament" + (f" (#{C['bnd_rank'][0]} of {C['pool']})." if C['bnd_rank'][0] else "."))
     if T["dot_pct"] >= C["pool_dot_pct"] + 2:
         W.append(f"<b>Too many dot balls.</b> {T['dot_pct']}% of balls faced were dots (tournament average {C['pool_dot_pct']}%); "
                  f"his longest run of dots was {T['longest_dot_streak']}.")
@@ -241,7 +249,7 @@ def batting(D):
                  f"(" + ", ".join(f"{i['runs']} off {i['balls']}" for i in starts) + ").")
     big = [i for i in inns if i["runs"] >= 30]
     if big:
-        S.append("<b>Has made big scores.</b> " + ", ".join(f"{i['runs']} off {i['balls']} v {i['opponent']} ({i['short']})" for i in big) + ".")
+        S.append(("<b>Has made big scores.</b> " if len(big) > 1 else "<b>Has made a big score.</b> ") + ", ".join(f"{i['runs']} off {i['balls']} v {i['opponent']} ({i['short']})" for i in big) + ".")
     # stage of innings
     stg = {r["key"]: r for r in D["by_stage"]}
     s1, s2 = stg.get("Balls 1-10"), stg.get("Balls 11-20")
@@ -249,10 +257,12 @@ def batting(D):
         S.append(f"<b>Fast starter.</b> Strike rate {s1['sr']} in his first 10 balls, with {s1['fours'] + s1['sixes']} boundaries "
                  f"and {plural(s1['wkts'], 'dismissal')}.")
     elif s1 and s1["sr"] <= T["sr"] - 20:
-        W.append(f"<b>Slow starts.</b> Strike rate {s1['sr']} in his first 10 balls.")
+        W.append(f"<b>Takes time to get going.</b> Strike rate {s1['sr']} in his first 10 balls, against {T['sr']} overall"
+                 + (f" (still above the tournament average of {C['pool_sr']})." if s1['sr'] > C['pool_sr'] else "."))
     if s2 and s2["balls"] >= 15 and s2["sr"] <= T["sr"] - 15:
-        W.append(f"<b>Stalls after the first 10 balls.</b> From ball 11 to 20 his strike rate drops to {s2['sr']} with "
-                 f"{s2['dot_pct']}% dots, and he was out {plural(s2['wkts'], 'time')} in that stretch.")
+        W.append(f"<b>Stalls after the first 10 balls.</b> From ball 11 to 20 his strike rate drops to {s2['sr']}"
+                 + (f" (from {s1['sr']} in his first 10)" if s1 else "") + f", with {s2['dot_pct']}% dots"
+                 + (f", and he was out {times(s2['wkts'])} in that stretch." if s2['wkts'] else "."))
     late = [r for r in D["by_stage"] if r["key"] in ("Balls 21-30", "Balls 31+")]
     if late:
         lt = agg("late", [d for d in bl if d["faced_before"] >= 20], "runs")
@@ -278,7 +288,12 @@ def batting(D):
     if len(D["dismissals"]) >= 2:
         caught = [d for d in D["dismissals"] if d["out_type"] in ("catch", "caught", "caughtAndBowled")]
         if len(caught) == len(D["dismissals"]):
-            W.append(f"<b>Out in the air.</b> All {len(caught)} dismissals were catches.")
+            W.append(f"<b>Out in the air.</b> " + ("Both dismissals were catches." if len(caught) == 2 else f"All {len(caught)} dismissals were catches."))
+    early = [d for d in D["dismissals"] if d["faced_before"] < 5]
+    if early:
+        W.append("<b>Vulnerable early.</b> " + "; ".join(
+            f"{HOWTXT.get(d['out_type'], d['out_type'])} for {d['runs_before']} off {d['faced_before'] + 1} ball{'s' if d['faced_before'] else ''} on {d['short']}"
+            + (f" by {d['bowler_name']}" if d['out_type'] != 'runOut' else "") for d in early) + ".")
     # ball of over
     bb = [b for b in D["by_ball"] if b["balls"] >= 12]
     if bb:

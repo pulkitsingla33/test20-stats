@@ -231,7 +231,7 @@ const T = D.totals, C = D.comparison;
 $("eyebrow").textContent = [D.player.team, D.player.batting_style, "Batting analytics"].filter(Boolean).join(" · ");
 $("name").textContent = D.player.name;
 $("meta").textContent = `Ball-by-ball analysis of his ${NUMW[T.innings] || T.innings} innings in the Youth TestTwenty Championship 2026 (${D.innings.map(i => i.short).join(", ")}). ${T.runs} runs off ${T.balls} balls.`;
-$("verdict-sub").textContent = `What the ball-by-ball record says. Every point is worked out from the ${T.balls} balls he faced.`;
+$("verdict-sub").textContent = `What the ball-by-ball record says. Every point is worked out from the ${T.balls} balls he faced.` + (T.balls < 40 ? " That is a small sample, so treat these as early signs rather than settled patterns." : "");
 $("inns-h").textContent = `The ${NUMW[T.innings] || T.innings} innings`;
 $("dist-sub").textContent = `All ${T.balls} balls he faced.`;
 $("pool-sr").textContent = C.pool_sr; $("pool-dot").textContent = C.pool_dot_pct + "%";
@@ -240,9 +240,9 @@ $("foot").textContent = `Source: ball-by-ball scorecards on test20.gullyball.com
 const tiles = [
   ["Runs", T.runs, `${T.innings} innings · #${C.runs_rank[0]} in tournament`],
   ["Average", T.avg ?? "-", `${T.outs} dismissals`],
-  ["Strike rate", T.sr, `#${C.sr_rank[0]} of ${C.sr_rank[1]} · avg ${C.pool_sr}`],
-  ["Dot balls", `${T.dot_pct}%`, `#${C.dot_rank[0]} of ${C.dot_rank[1]} (fewest first)`],
-  ["Balls per boundary", T.balls_per_bnd ?? "-", `${T.fours} fours, ${T.sixes} sixes`],
+  ["Strike rate", T.sr, C.sr_rank[0] ? `#${C.sr_rank[0]} of ${C.sr_rank[1]} · avg ${C.pool_sr}` : `not ranked (under 40 balls) · avg ${C.pool_sr}`],
+  ["Dot balls", `${T.dot_pct}%`, C.dot_rank[0] ? `#${C.dot_rank[0]} of ${C.dot_rank[1]} (fewest first)` : `${T.dots} of ${T.balls} · avg ${C.pool_dot_pct}%`],
+  ["Balls per boundary", T.balls_per_bnd ?? "-", `${T.fours} four${T.fours === 1 ? "" : "s"}, ${T.sixes} six${T.sixes === 1 ? "" : "es"}`],
   ["Highest score", T.hs, `${T.fifties} fift${T.fifties === 1 ? "y" : "ies"}`],
 ];
 $("tiles").innerHTML = tiles.map(([k, v, c]) => `<div class="tile"><div class="k">${k}</div><div class="v">${v}</div><div class="c">${c}</div></div>`).join("");
