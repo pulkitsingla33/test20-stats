@@ -615,26 +615,26 @@
   }
  ],
  "comparison": {
-  "pool": 36,
+  "pool": 37,
   "sr_rank": [
    1,
-   36
+   37
   ],
   "dot_rank": [
    4,
-   36
+   37
   ],
   "bnd_rank": [
    2,
-   36
+   37
   ],
   "runs_rank": [
-   8,
-   95
+   9,
+   98
   ],
-  "pool_sr": 114.8,
-  "pool_dot_pct": 42.3,
-  "pool_bnd_pct": 15.4
+  "pool_sr": 114.7,
+  "pool_dot_pct": 41.6,
+  "pool_bnd_pct": 15.1
  },
  "me_pool": {
   "balls": 57,

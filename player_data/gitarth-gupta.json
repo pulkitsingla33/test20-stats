@@ -827,22 +827,22 @@
   }
  ],
  "comparison": {
-  "pool": 32,
+  "pool": 35,
   "econ_rank": [
    17,
-   32
+   35
   ],
   "dot_rank": [
-   18,
-   32
+   21,
+   35
   ],
   "wkts_rank": [
-   20,
-   32
+   24,
+   35
   ],
-  "pool_econ": 6.47,
-  "pool_dot_pct": 41.8,
-  "all_econ": 7.3
+  "pool_econ": 6.57,
+  "pool_dot_pct": 41.3,
+  "all_econ": 7.27
  },
  "deliveries": [
   {
